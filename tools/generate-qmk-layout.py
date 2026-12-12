@@ -746,7 +746,7 @@ def build_keyboard_json(placed: list[Key], all_keys: list[Key], slots: list[Slot
         "features": {
             "bootmagic": False, "command": False, "console": False,
             "encoder": True,
-            "extrakey": True, "mousekey": False, "nkro": True, "rgb_matrix": True,
+            "extrakey": True, "mousekey": True, "nkro": True, "rgb_matrix": True,
             "via": True,
         },
         "usb": {"vid": "0x1B1C", "pid": "0x1B7C", "device_version": FIRMWARE_VERSION},
