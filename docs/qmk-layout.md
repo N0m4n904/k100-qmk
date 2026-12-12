@@ -370,6 +370,10 @@ under it instead, which the generator works out from the measured key centres in
 key across. Drops begin on the lights nothing falls onto -- the top bar, the wheel ring, the
 tops of the side bars and the few keys with nothing above them.
 
+Reactive Cross and Reactive Nexus in `effects/reactive_cross.inc` find a press's row and
+column the same way: a light is on the row within half a key of it in height, and on the
+column within half a key across.
+
 ### How the heatmap warms
 
 `K100_TYPING_HEATMAP` in `effects/heatmap.inc` keeps a heat per light. `key_events.c` hands
@@ -963,6 +967,8 @@ Measured on the keyboard with the ring full:
 | Jellybean Raindrops | 29 fps | 231 Hz |
 | Digital Rain | 28 fps | 228 Hz |
 | Typing Heatmap | 28 fps | 230 Hz |
+| Reactive Cross | 28 fps | 230 Hz |
+| Reactive Nexus | 28 fps | 230 Hz |
 
 Breathing, Starlight and Raindrops read no presses, so they were measured with the ring empty.
 They cost no more than Per Key, which reads a stored colour per LED where they read one for
@@ -974,6 +980,8 @@ rain moves its drops and works out how much of one is on each light once per tic
 clock, and the frame only reads that back.
 Typing Heatmap was measured with no keys pressed: its frame only cools and draws, and a press
 warms the lights once, in the key handler, rather than in every frame.
+Reactive Cross and Reactive Nexus were measured with no press remembered, which is none of
+their cost; with presses they do per LED and press what Splash does, minus the square root.
 
 The splash costs about 12% of the loop, which is the `sqrt16` per LED per remembered press,
 and it is the dearest thing this firmware draws. Both numbers fall together, which is what

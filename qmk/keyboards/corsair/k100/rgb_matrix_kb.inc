@@ -10,6 +10,7 @@
  *   chosen_colour.inc      a colour chosen for each effect, moving
  *   built_in_colours.inc   colours that are part of the effect
  *   reactive.inc           keys lit because they were pressed
+ *   reactive_cross.inc     a press's row and column lit because it was pressed
  *   heatmap.inc            keys warmed by how often they were pressed
  *
  * **One colour knob, for one effect.** The plain colour VIA offers belongs to
@@ -47,6 +48,8 @@ RGB_MATRIX_EFFECT(K100_GRADIENT)
 RGB_MATRIX_EFFECT(K100_JELLYBEAN_RAINDROPS)
 RGB_MATRIX_EFFECT(K100_DIGITAL_RAIN)
 RGB_MATRIX_EFFECT(K100_TYPING_HEATMAP)
+RGB_MATRIX_EFFECT(K100_REACTIVE_CROSS)
+RGB_MATRIX_EFFECT(K100_REACTIVE_NEXUS)
 
 #ifdef RGB_MATRIX_CUSTOM_EFFECT_IMPLS
 
@@ -107,6 +110,10 @@ _Static_assert(RGB_MATRIX_CUSTOM_K100_DIGITAL_RAIN == 16,
                "the VIA definition sends 16 for Digital Rain; regenerate it with tools/generate-qmk-layout.py");
 _Static_assert(RGB_MATRIX_CUSTOM_K100_TYPING_HEATMAP == 17,
                "the VIA definition sends 17 for Typing Heatmap; regenerate it with tools/generate-qmk-layout.py");
+_Static_assert(RGB_MATRIX_CUSTOM_K100_REACTIVE_CROSS == 18,
+               "the VIA definition sends 18 for Reactive Cross; regenerate it with tools/generate-qmk-layout.py");
+_Static_assert(RGB_MATRIX_CUSTOM_K100_REACTIVE_NEXUS == 19,
+               "the VIA definition sends 19 for Reactive Nexus; regenerate it with tools/generate-qmk-layout.py");
 
 #include "effects/rainbows.inc"
 #include "effects/off.inc"
@@ -116,6 +123,7 @@ _Static_assert(RGB_MATRIX_CUSTOM_K100_TYPING_HEATMAP == 17,
 #include "effects/built_in_colours.inc"
 #include "effects/followers.inc"
 #include "effects/reactive.inc"
+#include "effects/reactive_cross.inc"
 #include "effects/heatmap.inc"
 
 #endif // RGB_MATRIX_CUSTOM_EFFECT_IMPLS

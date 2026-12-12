@@ -261,6 +261,10 @@ ANIMATIONS = {
                           "reacts": False, "travels": False, "custom": True},
     "K100_TYPING_HEATMAP": {"label": "Typing Heatmap", "colour": False, "speed": True,
                             "reacts": False, "travels": False, "custom": True},
+    "K100_REACTIVE_CROSS": {"label": "Reactive Cross", "colour": False, "speed": True,
+                            "reacts": True, "travels": True, "custom": True},
+    "K100_REACTIVE_NEXUS": {"label": "Reactive Nexus", "colour": False, "speed": True,
+                            "reacts": True, "travels": True, "custom": True},
 }
 
 # QMK's channel for the RGB matrix and the prefix VIA's own menu gives its four values,

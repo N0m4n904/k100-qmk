@@ -516,6 +516,14 @@
                 [
                   "Typing Heatmap",
                   17
+                ],
+                [
+                  "Reactive Cross",
+                  18
+                ],
+                [
+                  "Reactive Nexus",
+                  19
                 ]
               ],
               "content": [
@@ -531,7 +539,7 @@
                 0,
                 255
               ],
-              "showIf": "{id_qmk_rgb_matrix_effect} == 2 || {id_qmk_rgb_matrix_effect} == 3 || {id_qmk_rgb_matrix_effect} == 6 || {id_qmk_rgb_matrix_effect} == 7 || {id_qmk_rgb_matrix_effect} == 8 || {id_qmk_rgb_matrix_effect} == 9 || {id_qmk_rgb_matrix_effect} == 10 || {id_qmk_rgb_matrix_effect} == 11 || {id_qmk_rgb_matrix_effect} == 12 || {id_qmk_rgb_matrix_effect} == 13 || {id_qmk_rgb_matrix_effect} == 15 || {id_qmk_rgb_matrix_effect} == 16 || {id_qmk_rgb_matrix_effect} == 17",
+              "showIf": "{id_qmk_rgb_matrix_effect} == 2 || {id_qmk_rgb_matrix_effect} == 3 || {id_qmk_rgb_matrix_effect} == 6 || {id_qmk_rgb_matrix_effect} == 7 || {id_qmk_rgb_matrix_effect} == 8 || {id_qmk_rgb_matrix_effect} == 9 || {id_qmk_rgb_matrix_effect} == 10 || {id_qmk_rgb_matrix_effect} == 11 || {id_qmk_rgb_matrix_effect} == 12 || {id_qmk_rgb_matrix_effect} == 13 || {id_qmk_rgb_matrix_effect} == 15 || {id_qmk_rgb_matrix_effect} == 16 || {id_qmk_rgb_matrix_effect} == 17 || {id_qmk_rgb_matrix_effect} == 18 || {id_qmk_rgb_matrix_effect} == 19",
               "content": [
                 "id_qmk_rgb_matrix_effect_speed",
                 3,
@@ -581,7 +589,7 @@
             {
               "label": "Reaction Color",
               "type": "color",
-              "showIf": "{id_qmk_rgb_matrix_effect} == 6 || {id_qmk_rgb_matrix_effect} == 7",
+              "showIf": "{id_qmk_rgb_matrix_effect} == 6 || {id_qmk_rgb_matrix_effect} == 7 || {id_qmk_rgb_matrix_effect} == 18 || {id_qmk_rgb_matrix_effect} == 19",
               "content": [
                 "id_k100_reaction_colour",
                 0,
@@ -591,7 +599,7 @@
             {
               "label": "Top buttons react",
               "type": "toggle",
-              "showIf": "{id_qmk_rgb_matrix_effect} == 6 || {id_qmk_rgb_matrix_effect} == 7",
+              "showIf": "{id_qmk_rgb_matrix_effect} == 6 || {id_qmk_rgb_matrix_effect} == 7 || {id_qmk_rgb_matrix_effect} == 18 || {id_qmk_rgb_matrix_effect} == 19",
               "content": [
                 "id_k100_buttons_react",
                 0,
@@ -601,7 +609,7 @@
             {
               "label": "Bars and logo react",
               "type": "toggle",
-              "showIf": "{id_qmk_rgb_matrix_effect} == 7",
+              "showIf": "{id_qmk_rgb_matrix_effect} == 7 || {id_qmk_rgb_matrix_effect} == 18 || {id_qmk_rgb_matrix_effect} == 19",
               "content": [
                 "id_k100_lights_react",
                 0,
