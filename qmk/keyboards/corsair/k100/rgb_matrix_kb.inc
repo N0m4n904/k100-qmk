@@ -4,18 +4,21 @@
 /*
  * The effects this keyboard has of its own, in groups under effects/:
  *
- *   rainbows.inc   hues that move by the clock or by where a light sits
- *   off.inc        the keys dark and the status icons still lit
- *   painted.inc    the key painter's colours
- *   reactive.inc   keys lit because they were pressed
+ *   rainbows.inc        hues that move by the clock or by where a light sits
+ *   off.inc             the keys dark and the status icons still lit
+ *   painted.inc         the key painter's colours
+ *   chosen_colour.inc   a colour chosen for each effect, moving
+ *   reactive.inc        keys lit because they were pressed
  *
  * **One colour knob, for one effect.** The plain colour VIA offers belongs to
  * Solid Color, the effect that *is* a colour, and no effect here reads it.
  * QMK's own effects mostly do, which is why each of these is the keyboard's own
  * rather than QMK's: a rainbow that keeps the saturation the plain colour is set
  * to is a white rainbow on a keyboard set to white, and the same holds for
- * every effect QMK draws over that colour. What each of these paints instead is
- * in its group.
+ * every effect QMK draws over that colour. The painted colours are Per Key's in
+ * the same way: an effect that moves a colour has one of its own, and only the
+ * reaction takes the painted ones, when it is set to. What each of these paints
+ * is in its group.
  *
  * New effects are appended rather than inserted, because the numbers VIA sends
  * are the order these are declared in, and appending is the one change that
@@ -33,6 +36,9 @@ RGB_MATRIX_EFFECT(K100_LIGHTS_OFF)
 RGB_MATRIX_EFFECT(K100_PER_KEY)
 RGB_MATRIX_EFFECT(K100_REACTIVE)
 RGB_MATRIX_EFFECT(K100_REACTIVE_SPLASH)
+RGB_MATRIX_EFFECT(K100_BREATHING)
+RGB_MATRIX_EFFECT(K100_STARLIGHT)
+RGB_MATRIX_EFFECT(K100_RAINDROPS)
 
 #ifdef RGB_MATRIX_CUSTOM_EFFECT_IMPLS
 
@@ -45,6 +51,7 @@ RGB_MATRIX_EFFECT(K100_REACTIVE_SPLASH)
  */
 #include "k100.h"
 #include "button_leds.h"
+#include "effect_colours.h"
 #include "follower_leds.h"
 
 /*
@@ -69,9 +76,17 @@ _Static_assert(RGB_MATRIX_CUSTOM_K100_REACTIVE == 6,
                "the VIA definition sends 6 for Reactive; regenerate it with tools/generate-qmk-layout.py");
 _Static_assert(RGB_MATRIX_CUSTOM_K100_REACTIVE_SPLASH == 7,
                "the VIA definition sends 7 for Reactive Splash; regenerate it with tools/generate-qmk-layout.py");
+_Static_assert(RGB_MATRIX_CUSTOM_K100_BREATHING == 8,
+               "the VIA definition sends 8 for Breathing; regenerate it with tools/generate-qmk-layout.py");
+_Static_assert(RGB_MATRIX_CUSTOM_K100_STARLIGHT == 9,
+               "the VIA definition sends 9 for Starlight; regenerate it with tools/generate-qmk-layout.py");
+_Static_assert(RGB_MATRIX_CUSTOM_K100_RAINDROPS == 10,
+               "the VIA definition sends 10 for Raindrops; regenerate it with tools/generate-qmk-layout.py");
+
 #include "effects/rainbows.inc"
 #include "effects/off.inc"
 #include "effects/painted.inc"
+#include "effects/chosen_colour.inc"
 #include "effects/reactive.inc"
 
 #endif // RGB_MATRIX_CUSTOM_EFFECT_IMPLS

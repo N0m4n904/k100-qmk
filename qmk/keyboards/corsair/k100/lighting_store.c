@@ -6,7 +6,8 @@
  *
  * It owns VIA's custom configuration region, which is this keyboard's whole share of the
  * part's EEPROM beyond the keymap and the macros: a colour for every LED, a colour for each
- * lock key, what the reactive effects do, and how long the lighting waits before it rests.
+ * lock key, what the reactive effects do, how long the lighting waits before it rests, and
+ * the colour of each effect that has one of its own.
  * One file, because one region -- what sits at which offset is a single question, and two
  * files answering it separately is how a stored layout comes apart.
  *
@@ -61,6 +62,7 @@
 #include "quantum.h"
 #include "via.h"
 
+#include "effect_colours.h"
 #include "k100.h"
 #include "led_zones.h"
 #include "lock_leds.h"
@@ -158,9 +160,32 @@ static uint8_t sleep_after;
 
 #define K100_SLEEP_OFFSET (K100_REACTION_OFFSET + sizeof(k100_reaction_t))
 
+/*
+ * The colour of each effect that has one of its own, in the order effect_colours.h lists them.
+ *
+ * Each belongs to its effect and to nothing else. Per Key is an effect of its own and so is
+ * Solid Color, and an effect that took either one's colour would be two effects answering to
+ * one control -- which is the overlap this keyboard has twice had to take back out.
+ *
+ * A hue and a saturation, like the reaction's: how bright is what the effect decides, under
+ * the wheel's brightness.
+ *
+ * Out of the slack after the sleep setting, so adding them reshaped nothing and cost nobody
+ * their keymap. Those bytes were never written and read as zero, and zero would be white, on
+ * which Raindrops -- a change of hue -- shows nothing at all. So each is stored as how it
+ * differs from the default the generator writes beside the list, and a byte nobody wrote
+ * reads as that default.
+ */
+static k100_effect_colour_t effect_colours[K100_EFFECT_COLOUR_COUNT];
+
+_Static_assert(sizeof(k100_effect_colour_t) == 2,
+               "an effect colour is stored by its offset in the region, so it may not be padded");
+
+#define K100_EFFECT_COLOURS_OFFSET (K100_SLEEP_OFFSET + sizeof(sleep_after))
+
 /* Stated here rather than with the other checks at the top, because this is the first point
    at which everything the region holds has been declared. */
-_Static_assert(VIA_EEPROM_CUSTOM_CONFIG_SIZE >= K100_SLEEP_OFFSET + sizeof(sleep_after),
+_Static_assert(VIA_EEPROM_CUSTOM_CONFIG_SIZE >= K100_EFFECT_COLOURS_OFFSET + sizeof(effect_colours),
                "the custom config region is too small for what it is asked to hold; "
                "see VIA_EEPROM_CUSTOM_CONFIG_SIZE in config.h");
 
@@ -195,6 +220,22 @@ static void store_sleep(void) {
     via_update_custom_config(&sleep_after, K100_SLEEP_OFFSET, sizeof(sleep_after));
 }
 
+/** @brief How a colour differs from its effect's default, which is also how to undo that. */
+static k100_effect_colour_t against_default(uint8_t effect, k100_effect_colour_t colour) {
+    const k100_effect_colour_t by_default = k100_effect_colour_defaults[effect];
+
+    return (k100_effect_colour_t){.hue = colour.hue ^ by_default.hue,
+                                  .sat = colour.sat ^ by_default.sat};
+}
+
+static void store_effect_colour(uint8_t effect) {
+    const k100_effect_colour_t stored = against_default(effect, effect_colours[effect]);
+
+    via_update_custom_config(&stored,
+                             K100_EFFECT_COLOURS_OFFSET + effect * sizeof(stored),
+                             sizeof(stored));
+}
+
 /**
  * @brief   Back to white and fully lit everywhere, in RAM and in the region.
  *
@@ -221,6 +262,11 @@ static void forget(void) {
 
     sleep_after = 0;
     store_sleep();
+
+    for (uint8_t effect = 0; effect < K100_EFFECT_COLOUR_COUNT; effect++) {
+        effect_colours[effect] = k100_effect_colour_defaults[effect];
+        store_effect_colour(effect);
+    }
 }
 
 /*
@@ -243,6 +289,10 @@ void via_init_kb(void) {
     via_read_custom_config(locks, K100_LOCKS_OFFSET, sizeof(locks));
     via_read_custom_config(&reaction, K100_REACTION_OFFSET, sizeof(reaction));
     via_read_custom_config(&sleep_after, K100_SLEEP_OFFSET, sizeof(sleep_after));
+    via_read_custom_config(effect_colours, K100_EFFECT_COLOURS_OFFSET, sizeof(effect_colours));
+    for (uint8_t effect = 0; effect < K100_EFFECT_COLOUR_COUNT; effect++) {
+        effect_colours[effect] = against_default(effect, effect_colours[effect]);
+    }
 }
 
 /*
@@ -532,4 +582,28 @@ void k100_sleep_after_get(uint8_t *value_data) {
 void k100_sleep_after_set(uint8_t *value_data) {
     sleep_after = value_data[0];
     store_sleep();
+}
+
+k100_colour_t k100_effect_colour(uint8_t effect) {
+    const k100_effect_colour_t colour = effect_colours[effect];
+
+    return (k100_colour_t){.hue = colour.hue, .sat = colour.sat, .val = UINT8_MAX};
+}
+
+void k100_effect_colour_get(uint8_t effect, uint8_t *value_data) {
+    if (effect >= K100_EFFECT_COLOUR_COUNT) {
+        return;
+    }
+
+    value_data[0] = effect_colours[effect].hue;
+    value_data[1] = effect_colours[effect].sat;
+}
+
+void k100_effect_colour_set(uint8_t effect, uint8_t *value_data) {
+    if (effect >= K100_EFFECT_COLOUR_COUNT) {
+        return;
+    }
+
+    effect_colours[effect] = (k100_effect_colour_t){.hue = value_data[0], .sat = value_data[1]};
+    store_effect_colour(effect);
 }

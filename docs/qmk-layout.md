@@ -932,6 +932,13 @@ Measured on the keyboard with the ring full:
 | Per Key | 29 fps | 232 Hz |
 | Reactive | 28 fps | 229 Hz |
 | Reactive Splash | 25 fps | 209 Hz |
+| Breathing | 28 fps | 229 Hz |
+| Starlight | 29 fps | 233 Hz |
+| Raindrops | 29 fps | 233 Hz |
+
+Breathing, Starlight and Raindrops read no presses, so they were measured with the ring empty.
+They cost no more than Per Key, which reads a stored colour per LED where they read one for
+the whole frame.
 
 The splash costs about 12% of the loop, which is the `sqrt16` per LED per remembered press,
 and it is the dearest thing this firmware draws. Both numbers fall together, which is what

@@ -476,6 +476,18 @@
                 [
                   "Reactive Splash",
                   7
+                ],
+                [
+                  "Breathing",
+                  8
+                ],
+                [
+                  "Starlight",
+                  9
+                ],
+                [
+                  "Raindrops",
+                  10
                 ]
               ],
               "content": [
@@ -491,7 +503,7 @@
                 0,
                 255
               ],
-              "showIf": "{id_qmk_rgb_matrix_effect} == 2 || {id_qmk_rgb_matrix_effect} == 3 || {id_qmk_rgb_matrix_effect} == 6 || {id_qmk_rgb_matrix_effect} == 7",
+              "showIf": "{id_qmk_rgb_matrix_effect} == 2 || {id_qmk_rgb_matrix_effect} == 3 || {id_qmk_rgb_matrix_effect} == 6 || {id_qmk_rgb_matrix_effect} == 7 || {id_qmk_rgb_matrix_effect} == 8 || {id_qmk_rgb_matrix_effect} == 9 || {id_qmk_rgb_matrix_effect} == 10",
               "content": [
                 "id_qmk_rgb_matrix_effect_speed",
                 3,
@@ -506,6 +518,36 @@
                 "id_qmk_rgb_matrix_color",
                 3,
                 4
+              ]
+            },
+            {
+              "label": "Breathing Color",
+              "type": "color",
+              "showIf": "{id_qmk_rgb_matrix_effect} == 8",
+              "content": [
+                "id_k100_breathing_colour",
+                0,
+                35
+              ]
+            },
+            {
+              "label": "Starlight Color",
+              "type": "color",
+              "showIf": "{id_qmk_rgb_matrix_effect} == 9",
+              "content": [
+                "id_k100_starlight_colour",
+                0,
+                36
+              ]
+            },
+            {
+              "label": "Raindrops Color",
+              "type": "color",
+              "showIf": "{id_qmk_rgb_matrix_effect} == 10",
+              "content": [
+                "id_k100_raindrops_colour",
+                0,
+                37
               ]
             },
             {

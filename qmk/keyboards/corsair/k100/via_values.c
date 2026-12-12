@@ -28,6 +28,7 @@
 #include "quantum.h"
 #include "via.h"
 
+#include "effect_colours.h"
 #include "fault_log.h"
 #include "k100.h"
 #include "led_zones.h"
@@ -180,6 +181,22 @@ void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
             } else {
                 k100_lock_value_set(lock, value_data);
             }
+            return;
+        }
+    }
+
+    // And a third, one value per effect colour from K100_VIA_EFFECT_COLOUR_FIRST, in the order
+    // effect_colours.h lists them. A colour only: what the effect makes of it is its own.
+    if (*value_id >= K100_VIA_EFFECT_COLOUR_FIRST &&
+        *value_id < K100_VIA_EFFECT_COLOUR_FIRST + K100_EFFECT_COLOUR_COUNT) {
+        const uint8_t effect = *value_id - K100_VIA_EFFECT_COLOUR_FIRST;
+
+        if (*command_id == id_custom_get_value) {
+            k100_effect_colour_get(effect, value_data);
+            return;
+        }
+        if (*command_id == id_custom_set_value) {
+            k100_effect_colour_set(effect, value_data);
             return;
         }
     }

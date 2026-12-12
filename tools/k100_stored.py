@@ -65,7 +65,7 @@ DEFINITION = Path(__file__).parent.parent / "via" / "k100-iso-de.json"
 #: out rather than guessed at, so a backup taken against an older definition is still a
 #: backup of what that firmware had.
 SETTINGS = ("reaction_source", "reaction_colour", "buttons_react", "lights_react",
-            "sleep_after")
+            "sleep_after", "breathing_colour", "starlight_colour", "raindrops_colour")
 
 
 def menu_value(wanted: str) -> tuple[int, int] | None:

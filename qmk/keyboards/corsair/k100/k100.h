@@ -123,6 +123,12 @@ enum k100_via_value {
     K100_VIA_LOG_CLEAR = 33,
     /** Stops the main loop, in a build with K100_DIAGNOSTIC_HANG. Write only. */
     K100_VIA_DIAGNOSTIC_HANG = 34,
+    /**
+     * The colour of each effect that has one of its own, one value each from here, in the
+     * order effect_colours.h lists them. The generated definition shows each beside its
+     * effect and no other.
+     */
+    K100_VIA_EFFECT_COLOUR_FIRST = 35,
 };
 
 /**
@@ -234,6 +240,18 @@ k100_colour_t k100_lock_colour(uint8_t lock);
  *          turned off and a key that is off should stay off. See lighting_store.c.
  */
 k100_colour_t k100_reaction_colour(uint8_t led);
+
+/**
+ * @brief   What an effect with a colour of its own lights in, at full brightness.
+ *
+ * @details One for each effect in effect_colours.h, chosen in VIA beside that effect and read
+ *          by nothing else -- not by Solid Color, whose colour is its own, and not from the
+ *          painted keys, which are Per Key's. See lighting_store.c.
+ */
+k100_colour_t k100_effect_colour(uint8_t effect);
+
+void k100_effect_colour_get(uint8_t effect, uint8_t *value_data);
+void k100_effect_colour_set(uint8_t effect, uint8_t *value_data);
 
 void k100_reaction_source_get(uint8_t *value_data);
 void k100_reaction_source_set(uint8_t *value_data);

@@ -18,8 +18,8 @@
  *          A key nobody has painted is white and fully lit, which is the same
  *          thing the keyboard shows with no per-key colour set at all.
  *
- *          Three effects start here, which is what stops them disagreeing about
- *          what colour the keyboard is.
+ *          Every effect that lights in a stored colour starts here, which is what
+ *          stops them disagreeing about what the wheel's brightness means.
  */
 static hsv_t k100_light(k100_colour_t colour) {
     return (hsv_t){.h = colour.hue, .s = colour.sat,
