@@ -22,6 +22,8 @@ import argparse
 import json
 import re
 from dataclasses import dataclass, field
+from enum import Enum
+from itertools import pairwise
 from pathlib import Path
 
 from k100_firmware import (
@@ -84,9 +86,18 @@ CUSTOM_KEYCODE_LABELS = {
 }
 
 @dataclass(frozen=True)
+class Click:
+    """The key pressing a rotary control clicks, and how many key units wide VIA draws it."""
+
+    name: str
+    width: float
+
+
+@dataclass(frozen=True)
 class Encoder:
     """A rotary control: the pins QMK reads it on, the geometry's names for its two turns, the
-    matrix positions each turn is put on, and the key pressing it clicks, if any."""
+    matrix positions each turn is put on, how many key units wide VIA draws each turn, and the
+    key pressing it clicks, if any."""
 
     label: str
     pin_a: str
@@ -95,7 +106,8 @@ class Encoder:
     clockwise: str
     counterclockwise_at: tuple[int, int]
     clockwise_at: tuple[int, int]
-    click: str | None
+    turn_width: float
+    click: Click | None
 
 
 # The two rotary controls. Neither rotation is matrix-scanned, so they are encoders; the
@@ -115,13 +127,17 @@ class Encoder:
 # Each turn is a key, on a matrix position the stock firmware's table leaves empty, and a turn
 # taps it; see encoder_keys.c. VIA shows an encoder as a knob whose turns can only be typed in
 # as keycodes, and a key gets its keycode picker.
+#
+# The widths fit the default keycode's label in VIA's font: "RM Bright +" needs 1.5 units,
+# "Effect" one.
 ENCODERS = [
     Encoder("iCUE dial", pin_a="P1_28", pin_b="P1_29",
             counterclockwise="ctrlwheelccw", clockwise="ctrlwheelcw",
-            counterclockwise_at=(7, 6), clockwise_at=(7, 7), click="ctrlwheelb"),
+            counterclockwise_at=(7, 6), clockwise_at=(7, 7), turn_width=1.5,
+            click=Click("ctrlwheelb", width=1.0)),
     Encoder("volume roller", pin_a="P1_31", pin_b="P1_30",
             counterclockwise="voldn", clockwise="volup",
-            counterclockwise_at=(7, 5), clockwise_at=(7, 4), click=None),
+            counterclockwise_at=(7, 5), clockwise_at=(7, 4), turn_width=1.5, click=None),
 ]
 
 # Keys the Fn layer does not pass through, by the name the geometry knows them by.
@@ -1488,9 +1504,31 @@ def custom_keycodes(header: Path) -> list[dict]:
     return [CUSTOM_KEYCODE_LABELS[name] for name in declared]
 
 
+class KeyColour(Enum):
+    """VIA's three key colours. Its reader ranks the colours a layout uses by how many keys
+    carry each: the most common is Alpha, the next Mod and the rarest Accent. The theme the user
+    picked paints them, so the values here only tell the three apart, and `rank` is the place
+    each has to take in that count."""
+
+    ALPHA = ("#cccccc", 0)
+    MOD = ("#aaaaaa", 1)
+    ACCENT = ("#e8c4b8", 2)
+
+    def __init__(self, kle: str, rank: int):
+        self.kle = kle
+        self.rank = rank
+
+
+# The keys VIA draws in the Mod colour, by the geometry's names.
+MODIFIER_KEYS = {
+    "esc", "tab", "caps", "lshift", "rshift", "lctrl", "lwin", "lalt", "ralt", "fn", "rmenu",
+    "rctrl", "enter", "bspace",
+}
+
+
 @dataclass(frozen=True)
 class ViaKey:
-    """A key as VIA draws it: where it sits, in the geometry's grid, and its legend."""
+    """A key as VIA draws it: where it sits, in the geometry's grid, its legend and colour."""
 
     name: str
     left: float
@@ -1498,6 +1536,7 @@ class ViaKey:
     width: float
     height: float
     legend: str
+    colour: KeyColour
 
 
 def via_legend(matrix: tuple[int, int], led: int | None) -> str:
@@ -1516,12 +1555,27 @@ class Span:
     low: float
     high: float
 
+    @property
+    def centre(self) -> float:
+        return (self.low + self.high) / 2
+
+    @property
+    def length(self) -> float:
+        return self.high - self.low
+
     def overlaps(self, other: Span) -> bool:
         return self.low < other.high and other.low < self.high
+
+    def shifted(self, by: float) -> Span:
+        return Span(self.low + by, self.high + by)
 
     @classmethod
     def around(cls, spans: list[Span]) -> Span:
         return cls(min(s.low for s in spans), max(s.high for s in spans))
+
+    @classmethod
+    def centred(cls, centre: float, length: float) -> Span:
+        return cls(centre - length / 2, centre + length / 2)
 
 
 def horizontal(key: Key) -> Span:
@@ -1532,37 +1586,92 @@ def vertical(key: Key) -> Span:
     return Span(key.top, key.top + key.height)
 
 
+def control_members(e: Encoder, keys: dict[str, Key]) -> list[Key]:
+    return [keys[e.counterclockwise], keys[e.clockwise]] + (
+        [keys[e.click.name]] if e.click is not None else [])
+
+
 def control_boxes(e: Encoder, keys: dict[str, Key],
                   placed: list[Key]) -> dict[str, tuple[Span, Span]]:
     """Where VIA draws a control's keys, as horizontal and vertical spans: its turns, and the
     button between them if it has one.
 
     ckb-next draws the turns overlapping the button and each other, and VIA would draw one key
-    over the next. So the keys share the span around them evenly, along the line the turns sit
-    on, after it gives way to every other key it would cover. Across that line they are as deep
-    as the button, or as the turns where there is none.
+    over the next. So the keys are laid out within the span around them, along the line the
+    turns sit on, after it gives way to every other key it would cover. Across that line they
+    are as deep as the button, or as the turns where there is none. Side by side, each is as
+    wide as the encoder says and the row stays centred on that span; stacked, they share it
+    evenly and are as wide as a turn.
     """
     turns = [keys[e.counterclockwise], keys[e.clockwise]]
-    members = turns + ([keys[e.click]] if e.click is not None else [])
+    members = control_members(e, keys)
     sideways = abs(turns[0].x - turns[1].x) > abs(turns[0].y - turns[1].y)
     along, across = (horizontal, vertical) if sideways else (vertical, horizontal)
 
-    depth = Span.around([across(k) for k in ([keys[e.click]] if e.click is not None else turns)])
+    depth = Span.around([across(k) for k in ([keys[e.click.name]] if e.click is not None else turns)])
     room = Span.around([along(k) for k in members])
     for other in placed:
         if other in members or not (across(other).overlaps(depth) and along(other).overlaps(room)):
             continue
         blocking = along(other)
-        if blocking.low + blocking.high < room.low + room.high:
+        if blocking.centre < room.centre:
             room = Span(max(room.low, blocking.high), room.high)
         else:
             room = Span(room.low, min(room.high, blocking.low))
 
-    share = (room.high - room.low) / len(members)
-    ordered = sorted(members, key=lambda k: along(k).low + along(k).high)
-    shares = {k.name: Span(room.low + i * share, room.low + (i + 1) * share)
-              for i, k in enumerate(ordered)}
-    return {name: (s, depth) if sideways else (depth, s) for name, s in shares.items()}
+    ordered = sorted(members, key=lambda k: along(k).centre)
+    if not sideways:
+        share = room.length / len(members)
+        wide = Span.centred(depth.centre, e.turn_width * UNIT)
+        return {k.name: (wide, Span(room.low + i * share, room.low + (i + 1) * share))
+                for i, k in enumerate(ordered)}
+
+    widths = {k.name: (e.click.width if e.click is not None and k.name == e.click.name
+                       else e.turn_width) * UNIT for k in ordered}
+    low = room.centre - sum(widths.values()) / 2
+    boxes = {}
+    for k in ordered:
+        boxes[k.name] = (Span(low, low + widths[k.name]), depth)
+        low += widths[k.name]
+    return boxes
+
+
+def pushed_aside(boxes: dict[str, tuple[Span, Span]], others: list[Key],
+                 board: Span) -> dict[str, tuple[Span, Span]]:
+    """The control's boxes, and the keys beside it moved outwards until none is covered.
+
+    The keys beside a control are those level with it. Each one in the way moves just far
+    enough to clear the key before it, and if the control or a key moved left would end past
+    the board's left edge, the control moves right instead.
+    """
+    row = Span.around([across for across, _ in boxes.values()])
+    depth = Span.around([down for _, down in boxes.values()])
+    level = [k for k in others if vertical(k).overlaps(depth)]
+    left_of = sorted((k for k in level if horizontal(k).centre < row.centre),
+                     key=lambda k: -horizontal(k).high)
+    right_of = sorted((k for k in level if horizontal(k).centre >= row.centre),
+                      key=lambda k: horizontal(k).low)
+
+    def push(keys: list[Key], edge: float, outwards: int) -> dict[str, Span]:
+        moved = {}
+        for key in keys:
+            span = horizontal(key)
+            clearance = (edge - span.high) if outwards < 0 else (edge - span.low)
+            if clearance * outwards > 0:
+                span = span.shifted(clearance)
+                moved[key.name] = span
+            edge = span.low if outwards < 0 else span.high
+        return moved
+
+    left = push(left_of, row.low, outwards=-1)
+    overshoot = board.low - min([row.low, *(s.low for s in left.values())])
+    if overshoot > 0:
+        boxes = {name: (across.shifted(overshoot), down) for name, (across, down) in boxes.items()}
+        row = row.shifted(overshoot)
+        left = push(left_of, row.low, outwards=-1)
+    right = push(right_of, row.high, outwards=1)
+    heights = {k.name: vertical(k) for k in level}
+    return boxes | {name: (span, heights[name]) for name, span in (left | right).items()}
 
 
 def via_keys(placed: list[Key], keys: dict[str, Key], slots: list[Slot]) -> list[ViaKey]:
@@ -1577,19 +1686,45 @@ def via_keys(placed: list[Key], keys: dict[str, Key], slots: list[Slot]) -> list
         if slot.key is not None:
             under.setdefault(slot.key.name, slot.index)
 
-    unknown = sorted(e.click for e in ENCODERS
-                     if e.click is not None and e.click not in {key.name for key in placed})
+    unknown = sorted(e.click.name for e in ENCODERS
+                     if e.click is not None and e.click.name not in {key.name for key in placed})
     if unknown:
         raise SystemExit(f"an encoder clicks {', '.join(unknown)}, which no matrix key is")
 
-    boxes = {name: box for e in ENCODERS for name, box in control_boxes(e, keys, placed).items()}
+    controls = {k.name for e in ENCODERS for k in control_members(e, keys)}
+    board = Span.around([horizontal(k) for k in placed])
+    boxes: dict[str, tuple[Span, Span]] = {}
+    for e in ENCODERS:
+        own = control_boxes(e, keys, placed)
+        for name, box in pushed_aside(own, [k for k in placed if k.name not in controls],
+                                      board).items():
+            if name in boxes:
+                raise SystemExit(f"{name} would be moved aside by two controls")
+            boxes[name] = box
+
+    def colour(key: Key) -> KeyColour:
+        if key.name in controls:
+            return KeyColour.ACCENT
+        return KeyColour.MOD if key.name in MODIFIER_KEYS else KeyColour.ALPHA
 
     def drawn_key(key: Key) -> ViaKey:
         across, down = boxes.get(key.name, (horizontal(key), vertical(key)))
-        return ViaKey(key.name, across.low, down.low, across.high - across.low,
-                      down.high - down.low, via_legend(key.matrix, under.get(key.name)))
+        return ViaKey(key.name, across.low, down.low, across.length, down.length,
+                      via_legend(key.matrix, under.get(key.name)), colour(key))
 
-    return [drawn_key(key) for key in placed]
+    drawn = [drawn_key(key) for key in placed]
+    check_colour_roles(drawn)
+    return drawn
+
+
+def check_colour_roles(drawn: list[ViaKey]):
+    """Stops the build unless every colour is carried by fewer keys than the one ranked before
+    it, which is what makes VIA's reader give each colour its role."""
+    counts = {c: sum(k.colour is c for k in drawn) for c in KeyColour}
+    ranked = sorted(KeyColour, key=lambda c: c.rank)
+    if any(counts[a] <= counts[b] for a, b in pairwise(ranked)):
+        raise SystemExit("VIA would give the key colours the wrong roles: "
+                         + ", ".join(f"{c.name} on {counts[c]} keys" for c in ranked))
 
 
 def build_via_json(drawn: list[ViaKey], keycodes: list[dict], values: dict[str, int],
@@ -1605,6 +1740,8 @@ def build_via_json(drawn: list[ViaKey], keycodes: list[dict], values: dict[str, 
 
     kle: list = []
     previous_y = None
+    # KLE carries a colour on to every key after it, and starts on Alpha's.
+    colour = KeyColour.ALPHA
     for row_y in sorted(rows):
         segment: list = []
         if previous_y is not None and abs(row_y - previous_y) > 0.001:
@@ -1628,6 +1765,9 @@ def build_via_json(drawn: list[ViaKey], keycodes: list[dict], values: dict[str, 
                 props["h"] = round(key.height / UNIT, 3)
             if shape:
                 props.update(shape["props"])
+            if key.colour is not colour:
+                props["c"] = key.colour.kle
+                colour = key.colour
             if props:
                 segment.append(props)
             segment.append(key.legend)

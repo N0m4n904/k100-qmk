@@ -97,8 +97,11 @@ key on a matrix position that holds no switch, where ckb-next places it: the whe
 `ctrlwheelccw` at 7,6 and `ctrlwheelcw` at 7,7 either side of its button, and the roller's
 `volup` at 7,4 over `voldn` at 7,5. `encoder_keys.c` taps the key on every turn, so the keymap
 maps it like any other key, per layer, with `RM_VALD`/`RM_VALU` and `KC_VOLU`/`KC_VOLD` by
-default. The VIA definition shares out the room between the neighbouring keys among a
-control's keys, because ckb-next draws them overlapping.
+default. ckb-next draws a control's keys overlapping, so the VIA definition lays them out
+itself: the wheel's side by side, each wide enough for its default label, with the keys level
+with them moved aside, and the roller's stacked in the room between its neighbours. They are
+drawn in VIA's accent colour. VIA's reader gives that colour to the rarest of three, so the
+modifiers carry a second, and the generator stops if the counts would swap the roles.
 
 `matrix.c` lets through only the positions that hold a switch, which the generator writes to
 `matrix_switches.h`. Row 7, senses 4 to 12, reads as permanently pressed, and a turn key there
