@@ -29,6 +29,7 @@ from pathlib import Path
 from k100_firmware import (
     BRAGI_NAMES, QMK_KEYCODES, SENSES, STROBES, STROBE_PIN_BASE, Firmware, Led,
 )
+from k100_rain_paths import Light, build_rain_columns_h, find_rain_paths
 from k100_via import via_value
 
 # QMK keycodes for the keys that have no HID usage code of their own.
@@ -253,6 +254,10 @@ ANIMATIONS = {
                     "travels": False, "custom": True},
     "K100_GRADIENT": {"label": "Rainbow Gradient", "colour": False, "speed": False,
                       "reacts": False, "travels": False, "custom": True},
+    "K100_JELLYBEAN_RAINDROPS": {"label": "Jellybean Raindrops", "colour": False, "speed": True,
+                                 "reacts": False, "travels": False, "custom": True},
+    "K100_DIGITAL_RAIN": {"label": "Digital Rain", "colour": False, "speed": True,
+                          "reacts": False, "travels": False, "custom": True},
 }
 
 # QMK's channel for the RGB matrix and the prefix VIA's own menu gives its four values,
@@ -1979,6 +1984,9 @@ def main() -> int:
     locks = lock_leds(slots)
     buttons = button_leds(slots)
     followers = follower_leds(slots)
+    rain = find_rain_paths([Light(slot.index, slot.key.cx, slot.key.cy)
+                            for slot in slots if slot.key is not None],
+                           led_count=len(slots), key_size=UNIT)
 
     keyboard = build_keyboard_json(placed, list(keys.values()), slots)
     args.out.mkdir(parents=True, exist_ok=True)
@@ -1990,6 +1998,7 @@ def main() -> int:
     (args.out / "button_leds.h").write_text(
         build_buttons_h(buttons, values["K100_VIA_BUTTONS_REACT"]))
     (args.out / "follower_leds.h").write_text(build_followers_h(followers))
+    (args.out / "rain_columns.h").write_text(build_rain_columns_h(rain))
     (args.out / "effect_colours.h").write_text(
         build_effect_colours_h(values["K100_VIA_EFFECT_COLOUR_FIRST"]))
     (args.out / "encoder_keys.h").write_text(build_encoder_keys_h())
@@ -2023,12 +2032,14 @@ def main() -> int:
     print(f"followers   " + ", ".join(
         f"{label} {first}+{count} follows LED {follows}"
         for label, first, count, follows in followers))
+    print(f"rain        {len(rain.starts)} lights drops start on")
     print(f"written     {args.out / 'keyboard.json'}")
     print(f"            {args.out / 'led_zones.h'}")
     print(f"            {args.out / 'lock_leds.h'}")
     print(f"            {args.out / 'effect_colours.h'}")
     print(f"            {args.out / 'button_leds.h'}")
     print(f"            {args.out / 'follower_leds.h'}")
+    print(f"            {args.out / 'rain_columns.h'}")
     print(f"            {args.out / 'encoder_keys.h'}")
     print(f"            {args.out / 'matrix_switches.h'}")
     print(f"            {args.out / 'matrix_test_led.h'}")

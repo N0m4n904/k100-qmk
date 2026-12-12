@@ -56,28 +56,15 @@ bool K100_BREATHING(effect_params_t* params) {
     return k100_run_chosen_colour(params, K100_EFFECT_COLOUR_BREATHING, &k100_breathing_look);
 }
 
-/**
- * @brief   Gives every light a fresh value when the effect starts, then one at random when due.
- *
- * @details Done in the first slice of a frame only, so a light changes at most
- *          once a frame however the frame is cut up.
- */
-static void k100_scatter(const effect_params_t *params, uint8_t *state, bool due,
-                         uint8_t (*fresh)(void)) {
-    if (params->init) {
-        for (uint8_t i = 0; i < RGB_MATRIX_LED_COUNT; i++) {
-            state[i] = fresh();
-        }
-    } else if (params->iter == 0 && due) {
-        state[random8_max(RGB_MATRIX_LED_COUNT)] = fresh();
-    }
-}
-
 static uint8_t k100_star[RGB_MATRIX_LED_COUNT];
 
 /** @brief A star lights at whatever the breath has reached when it is lit, and holds it. */
 static uint8_t k100_star_level(void) {
     return k100_breath(scale16by8(g_rgb_timer, qadd8(rgb_matrix_config.speed / 8, 1)));
+}
+
+static void k100_renew_star(uint8_t led) {
+    k100_star[led] = k100_star_level();
 }
 
 static hsv_t k100_starlight_look(hsv_t colour, uint8_t led) {
@@ -88,7 +75,7 @@ static hsv_t k100_starlight_look(hsv_t colour, uint8_t led) {
 bool K100_STARLIGHT(effect_params_t* params) {
     const bool due = scale16by8(g_rgb_timer, qadd8(rgb_matrix_config.speed, 5)) % 5 == 0;
 
-    k100_scatter(params, k100_star, due, &k100_star_level);
+    k100_scatter(params, due, &k100_renew_star);
     return k100_run_chosen_colour(params, K100_EFFECT_COLOUR_STARLIGHT, &k100_starlight_look);
 }
 
@@ -100,8 +87,8 @@ bool K100_STARLIGHT(effect_params_t* params) {
 
 static uint8_t k100_raindrop[RGB_MATRIX_LED_COUNT];
 
-static uint8_t k100_raindrop_steps(void) {
-    return random8_max(K100_RAINDROP_STEPS);
+static void k100_renew_raindrop(uint8_t led) {
+    k100_raindrop[led] = random8_max(K100_RAINDROP_STEPS);
 }
 
 static hsv_t k100_raindrops_look(hsv_t colour, uint8_t led) {
@@ -112,6 +99,6 @@ static hsv_t k100_raindrops_look(hsv_t colour, uint8_t led) {
 bool K100_RAINDROPS(effect_params_t* params) {
     const bool due = scale16by8(g_rgb_timer, qadd8(rgb_matrix_config.speed, 16)) % 10 == 0;
 
-    k100_scatter(params, k100_raindrop, due, &k100_raindrop_steps);
+    k100_scatter(params, due, &k100_renew_raindrop);
     return k100_run_chosen_colour(params, K100_EFFECT_COLOUR_RAINDROPS, &k100_raindrops_look);
 }

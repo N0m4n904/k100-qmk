@@ -21,6 +21,7 @@ Outputs:
 | `qmk/keyboards/corsair/k100/lock_leds.h` | which LED sits under each lock key |
 | `qmk/keyboards/corsair/k100/button_leds.h` | the lights under the four buttons above the keys |
 | `qmk/keyboards/corsair/k100/follower_leds.h` | lights that are not keys but light with one |
+| `qmk/keyboards/corsair/k100/rain_columns.h` | for each light, the light Digital Rain falls to next |
 | `via/k100-iso-de.json` | VIA v3 definition: layout, the labels for the keycodes this keyboard adds, and the lighting menu |
 
 A fresh run leaves the working tree unchanged, which is the point of generating them and is
@@ -357,6 +358,16 @@ would have put it right was hidden by the `showIf` that said rainbows read no co
 `K100_RAINBOW` and `K100_RAINBOW_SWEEP` in `effects/rainbows.inc` take the hue the same way and
 paint it fully saturated. The colour then belongs to the one effect that is a colour, which
 is what the `showIf` says, and one knob no longer reaches across three effects.
+
+### Why Digital Rain falls by position
+
+QMK's Digital Rain moves a drop from one matrix row to the next. On this keyboard row 6 is
+the number pad and row 7 the buttons along the top, so a drop would jump there from the
+bottom row. `K100_DIGITAL_RAIN` in `effects/built_in_colours.inc` moves a drop to the light
+under it instead, which the generator works out from the measured key centres in
+`tools/k100_rain_paths.py`: the nearest light more than half a key lower and within half a
+key across. Drops begin on the lights nothing falls onto -- the top bar, the wheel ring, the
+tops of the side bars and the few keys with nothing above them.
 
 ### Why "Off" is effect 4 and not zero
 
@@ -938,12 +949,16 @@ Measured on the keyboard with the ring full:
 | Rainbow Pinwheel | 29 fps | 228 Hz |
 | Rainbow Out-In | 28 fps | 225 Hz |
 | Rainbow Gradient | 28 fps | 231 Hz |
+| Jellybean Raindrops | 29 fps | 231 Hz |
+| Digital Rain | 28 fps | 230 Hz |
 
 Breathing, Starlight and Raindrops read no presses, so they were measured with the ring empty.
 They cost no more than Per Key, which reads a stored colour per LED where they read one for
 the whole frame.
 The four rainbows that follow where a light sits read no presses either. Spiral is the
 dearest of them, at about 3% of the loop: a square root and an arctangent per LED.
+Jellybean Raindrops and Digital Rain read no presses and cost nothing measurable: the rain
+walks its table once per fall, not once per frame.
 
 The splash costs about 12% of the loop, which is the `sqrt16` per LED per remembered press,
 and it is the dearest thing this firmware draws. Both numbers fall together, which is what
