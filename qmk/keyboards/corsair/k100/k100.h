@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "bar_animations.h"
 #include "host_presence.h"
 
 /**
@@ -130,6 +131,16 @@ enum k100_via_value {
      * effect and no other.
      */
     K100_VIA_EFFECT_COLOUR_FIRST = 35,
+    /**
+     * How fast the light bars animate in Per Key, one speed for all of them.
+     *
+     * Past a gap after the effect colours, which grow by one whenever an effect gets a colour
+     * of its own; lighting_store.c stops the build if they reach it.
+     */
+    K100_VIA_BAR_SPEED = 40,
+    /** The animation of each light bar, one value each from here in the order bar_animations.h
+        lists the bars. */
+    K100_VIA_BAR_ANIMATION_FIRST = 41,
 };
 
 /**
@@ -293,6 +304,20 @@ uint8_t k100_sleep_after(void);
 
 void k100_sleep_after_get(uint8_t *value_data);
 void k100_sleep_after_set(uint8_t *value_data);
+
+/**
+ * @brief   What one light bar does in Per Key, and how fast the bars do it.
+ *
+ * @details The bar is an index into bar_animations.h. Per Key alone reads these: every other
+ *          effect draws the bars its own way. See effects/bar_animations.inc.
+ */
+enum k100_bar_animation k100_bar_animation(uint8_t bar);
+uint8_t                 k100_bar_speed(void);
+
+void k100_bar_animation_get(uint8_t bar, uint8_t *value_data);
+void k100_bar_animation_set(uint8_t bar, uint8_t *value_data);
+void k100_bar_speed_get(uint8_t *value_data);
+void k100_bar_speed_set(uint8_t *value_data);
 
 /** @brief Decides whether the lighting should be dark, once per trip round the main loop. */
 void k100_lighting_sleep_task(enum k100_host_presence presence);

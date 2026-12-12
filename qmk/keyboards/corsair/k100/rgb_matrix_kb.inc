@@ -6,7 +6,8 @@
  *
  *   rainbows.inc           hues that move by the clock or by where a light sits
  *   off.inc                the keys dark and the status icons still lit
- *   painted.inc            the key painter's colours
+ *   painted.inc            the key painter's colours, with bar_animations.inc
+ *                          animating the light bars
  *   chosen_colour.inc      a colour chosen for each effect, moving
  *   built_in_colours.inc   colours that are part of the effect
  *   reactive.inc           keys lit because they were pressed
@@ -117,6 +118,8 @@ _Static_assert(RGB_MATRIX_CUSTOM_K100_REACTIVE_NEXUS == 19,
 
 #include "effects/rainbows.inc"
 #include "effects/off.inc"
+#include "effects/breath.inc"
+#include "effects/bar_animations.inc"
 #include "effects/painted.inc"
 #include "effects/scatter.inc"
 #include "effects/chosen_colour.inc"

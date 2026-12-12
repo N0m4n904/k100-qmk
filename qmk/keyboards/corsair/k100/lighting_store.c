@@ -6,8 +6,8 @@
  *
  * It owns VIA's custom configuration region, which is this keyboard's whole share of the
  * part's EEPROM beyond the keymap and the macros: a colour for every LED, a colour for each
- * lock key, what the reactive effects do, how long the lighting waits before it rests, and
- * the colour of each effect that has one of its own.
+ * lock key, what the reactive effects do, how long the lighting waits before it rests, the
+ * colour of each effect that has one of its own, and what the light bars do in Per Key.
  * One file, because one region -- what sits at which offset is a single question, and two
  * files answering it separately is how a stored layout comes apart.
  *
@@ -73,6 +73,10 @@ _Static_assert(sizeof(k100_colour_t) == 3,
                "a colour is stored by its offset in the region, so it may not be padded");
 _Static_assert(K100_VIA_LOCK_FIRST >= K100_VIA_ZONE_FIRST + 2 * K100_ZONE_COUNT,
                "the lock controls start inside the zones' run of values");
+_Static_assert(K100_VIA_BAR_SPEED >= K100_VIA_EFFECT_COLOUR_FIRST + K100_EFFECT_COLOUR_COUNT,
+               "the effect colours have grown into the bar controls' values");
+_Static_assert(K100_VIA_BAR_ANIMATION_FIRST > K100_VIA_BAR_SPEED,
+               "the bar animations start on the bar speed's value");
 
 /** What an unpainted LED is: white, and as bright as the wheel is set. */
 #define K100_COLOUR_DEFAULT ((k100_colour_t){.hue = 0, .sat = 0, .val = UINT8_MAX})
@@ -173,9 +177,26 @@ _Static_assert(sizeof(k100_effect_colour_t) == 2,
 
 #define K100_EFFECT_COLOURS_OFFSET (K100_SLEEP_OFFSET + sizeof(sleep_after))
 
+/*
+ * What each light bar does in Per Key, and how fast.
+ *
+ * Out of the same slack, so this too cost nobody their keymap. An animation that was never
+ * written reads as zero, which is Steady -- the bar as it was before there were animations. The
+ * speed is stored as how it differs from its default, like the effect colours, because a speed
+ * of zero is a bar that barely moves.
+ */
+typedef struct {
+    uint8_t animations[K100_BAR_COUNT];
+    uint8_t speed;
+} k100_bars_t;
+
+static k100_bars_t bars;
+
+#define K100_BARS_OFFSET (K100_EFFECT_COLOURS_OFFSET + sizeof(effect_colours))
+
 /* Stated here rather than with the other checks at the top, because this is the first point
    at which everything the region holds has been declared. */
-_Static_assert(VIA_EEPROM_CUSTOM_CONFIG_SIZE >= K100_EFFECT_COLOURS_OFFSET + sizeof(effect_colours),
+_Static_assert(VIA_EEPROM_CUSTOM_CONFIG_SIZE >= K100_BARS_OFFSET + sizeof(bars),
                "the custom config region is too small for what it is asked to hold; "
                "see VIA_EEPROM_CUSTOM_CONFIG_SIZE in config.h");
 
@@ -218,6 +239,13 @@ static k100_effect_colour_t against_default(uint8_t effect, k100_effect_colour_t
                                   .sat = colour.sat ^ by_default.sat};
 }
 
+static void store_bars(void) {
+    k100_bars_t stored = bars;
+
+    stored.speed ^= K100_BAR_SPEED_DEFAULT;
+    via_update_custom_config(&stored, K100_BARS_OFFSET, sizeof(stored));
+}
+
 static void store_effect_colour(uint8_t effect) {
     const k100_effect_colour_t stored = against_default(effect, effect_colours[effect]);
 
@@ -257,6 +285,9 @@ static void forget(void) {
         effect_colours[effect] = k100_effect_colour_defaults[effect];
         store_effect_colour(effect);
     }
+
+    bars = (k100_bars_t){.animations = {K100_BAR_STEADY}, .speed = K100_BAR_SPEED_DEFAULT};
+    store_bars();
 }
 
 /*
@@ -282,6 +313,14 @@ void via_init_kb(void) {
     via_read_custom_config(effect_colours, K100_EFFECT_COLOURS_OFFSET, sizeof(effect_colours));
     for (uint8_t effect = 0; effect < K100_EFFECT_COLOUR_COUNT; effect++) {
         effect_colours[effect] = against_default(effect, effect_colours[effect]);
+    }
+    via_read_custom_config(&bars, K100_BARS_OFFSET, sizeof(bars));
+    bars.speed ^= K100_BAR_SPEED_DEFAULT;
+    // One this firmware has no animation for, as a later one might have stored, is Steady.
+    for (uint8_t bar = 0; bar < K100_BAR_COUNT; bar++) {
+        if (bars.animations[bar] >= K100_BAR_ANIMATION_COUNT) {
+            bars.animations[bar] = K100_BAR_STEADY;
+        }
     }
 }
 
@@ -571,4 +610,38 @@ void k100_effect_colour_set(uint8_t effect, uint8_t *value_data) {
 
     effect_colours[effect] = (k100_effect_colour_t){.hue = value_data[0], .sat = value_data[1]};
     store_effect_colour(effect);
+}
+
+enum k100_bar_animation k100_bar_animation(uint8_t bar) {
+    return bar < K100_BAR_COUNT ? (enum k100_bar_animation)bars.animations[bar] : K100_BAR_STEADY;
+}
+
+uint8_t k100_bar_speed(void) {
+    return bars.speed;
+}
+
+void k100_bar_animation_get(uint8_t bar, uint8_t *value_data) {
+    if (bar >= K100_BAR_COUNT) {
+        return;
+    }
+
+    value_data[0] = bars.animations[bar];
+}
+
+void k100_bar_animation_set(uint8_t bar, uint8_t *value_data) {
+    if (bar >= K100_BAR_COUNT || value_data[0] >= K100_BAR_ANIMATION_COUNT) {
+        return;
+    }
+
+    bars.animations[bar] = value_data[0];
+    store_bars();
+}
+
+void k100_bar_speed_get(uint8_t *value_data) {
+    value_data[0] = bars.speed;
+}
+
+void k100_bar_speed_set(uint8_t *value_data) {
+    bars.speed = value_data[0];
+    store_bars();
 }

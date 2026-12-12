@@ -742,6 +742,34 @@
               ]
             },
             {
+              "label": "Top bar animation",
+              "type": "dropdown",
+              "showIf": "{id_qmk_rgb_matrix_effect} == 5",
+              "options": [
+                [
+                  "Steady",
+                  0
+                ],
+                [
+                  "Breathing",
+                  1
+                ],
+                [
+                  "Wave",
+                  2
+                ],
+                [
+                  "Rainbow",
+                  3
+                ]
+              ],
+              "content": [
+                "id_k100_topbar_animation",
+                0,
+                41
+              ]
+            },
+            {
               "label": "Left bar",
               "type": "color",
               "content": [
@@ -782,6 +810,34 @@
               ]
             },
             {
+              "label": "Left bar animation",
+              "type": "dropdown",
+              "showIf": "{id_qmk_rgb_matrix_effect} == 5",
+              "options": [
+                [
+                  "Steady",
+                  0
+                ],
+                [
+                  "Breathing",
+                  1
+                ],
+                [
+                  "Wave",
+                  2
+                ],
+                [
+                  "Rainbow",
+                  3
+                ]
+              ],
+              "content": [
+                "id_k100_leftbar_animation",
+                0,
+                42
+              ]
+            },
+            {
               "label": "Right bar",
               "type": "color",
               "content": [
@@ -819,6 +875,48 @@
                 "id_k100_zone_rightbar_value",
                 0,
                 11
+              ]
+            },
+            {
+              "label": "Right bar animation",
+              "type": "dropdown",
+              "showIf": "{id_qmk_rgb_matrix_effect} == 5",
+              "options": [
+                [
+                  "Steady",
+                  0
+                ],
+                [
+                  "Breathing",
+                  1
+                ],
+                [
+                  "Wave",
+                  2
+                ],
+                [
+                  "Rainbow",
+                  3
+                ]
+              ],
+              "content": [
+                "id_k100_rightbar_animation",
+                0,
+                43
+              ]
+            },
+            {
+              "label": "Bar animation speed",
+              "type": "range",
+              "options": [
+                0,
+                255
+              ],
+              "showIf": "{id_qmk_rgb_matrix_effect} == 5",
+              "content": [
+                "id_k100_bar_animation_speed",
+                0,
+                40
               ]
             },
             {

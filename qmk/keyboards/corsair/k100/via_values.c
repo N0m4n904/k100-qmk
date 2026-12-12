@@ -201,6 +201,22 @@ void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
         }
     }
 
+    // And a fourth, one animation per light bar from K100_VIA_BAR_ANIMATION_FIRST, in the order
+    // bar_animations.h lists the bars.
+    if (*value_id >= K100_VIA_BAR_ANIMATION_FIRST &&
+        *value_id < K100_VIA_BAR_ANIMATION_FIRST + K100_BAR_COUNT) {
+        const uint8_t bar = *value_id - K100_VIA_BAR_ANIMATION_FIRST;
+
+        if (*command_id == id_custom_get_value) {
+            k100_bar_animation_get(bar, value_data);
+            return;
+        }
+        if (*command_id == id_custom_set_value) {
+            k100_bar_animation_set(bar, value_data);
+            return;
+        }
+    }
+
     switch (*command_id) {
         case id_custom_get_value:
             switch (*value_id) {
@@ -233,6 +249,9 @@ void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
                     return;
                 case K100_VIA_SLEEP_AFTER:
                     k100_sleep_after_get(value_data);
+                    return;
+                case K100_VIA_BAR_SPEED:
+                    k100_bar_speed_get(value_data);
                     return;
                 case K100_VIA_NKRO:
                     describe_nkro(value_data);
@@ -282,6 +301,9 @@ void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
                     return;
                 case K100_VIA_SLEEP_AFTER:
                     k100_sleep_after_set(value_data);
+                    return;
+                case K100_VIA_BAR_SPEED:
+                    k100_bar_speed_set(value_data);
                     return;
                 case K100_VIA_LOG_CLEAR:
                     k100_log_clear();

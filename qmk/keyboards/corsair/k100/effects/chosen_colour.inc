@@ -39,11 +39,6 @@ static bool k100_run_chosen_colour(effect_params_t *params, uint8_t effect, k100
     return rgb_matrix_check_finished_leds(led_max);
 }
 
-/** @brief How lit a breath is at a point in its cycle: dark at 0 and 128, full between. */
-static uint8_t k100_breath(uint8_t time) {
-    return abs8(sin8(time) - 128) * 2;
-}
-
 static hsv_t k100_breathing_look(hsv_t colour, uint8_t led) {
     (void)led;
     const uint8_t time = scale16by8(g_rgb_timer, qadd8(rgb_matrix_config.speed / 4, 1));

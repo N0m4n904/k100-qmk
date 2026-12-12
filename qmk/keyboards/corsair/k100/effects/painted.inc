@@ -3,7 +3,8 @@
 
 /*
  * **The painted one** is what makes VIA's key painter visible: it gives every
- * LED the colour stored for it, at the brightness the wheel sets.
+ * LED the colour stored for it, at the brightness the wheel sets. The light bars
+ * take theirs with the animation chosen for each; see bar_animations.inc.
  */
 
 /**
@@ -32,7 +33,7 @@ bool K100_PER_KEY(effect_params_t* params) {
     for (uint8_t i = led_min; i < led_max; i++) {
         RGB_MATRIX_TEST_LED_FLAGS();
 
-        const rgb_t rgb = rgb_matrix_hsv_to_rgb(k100_light(k100_per_key_colour(i)));
+        const rgb_t rgb = rgb_matrix_hsv_to_rgb(k100_bar_look(k100_light(k100_per_key_colour(i)), i));
 
         rgb_matrix_set_color(i, rgb.r, rgb.g, rgb.b);
     }

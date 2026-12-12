@@ -29,6 +29,7 @@ from pathlib import Path
 from k100_firmware import (
     BRAGI_NAMES, QMK_KEYCODES, SENSES, STROBES, STROBE_PIN_BASE, Firmware, Led,
 )
+from k100_bar_animations import Bar, BarAnimation, build_bar_animations_h, find_bars
 from k100_rain_paths import Light, build_rain_columns_h, find_rain_paths
 from k100_via import via_value
 
@@ -1307,6 +1308,11 @@ def effect_numbers(responds_to: str) -> list[int]:
             if animation[responds_to]]
 
 
+def effect_number(name: str) -> int:
+    """The number one effect is selected by."""
+    return list(ANIMATIONS).index(name) + 1
+
+
 def only_for(effects: list[int]) -> dict:
     """A `showIf` restricting a control to those effects, or nothing if all of them do.
 
@@ -1344,7 +1350,8 @@ def lighting_menu(per_key_value: int, paint_value: int,
                   zones: list[tuple[str, str, int, int]], zone_first: int,
                   locks: list[tuple[str, str, int]], lock_first: int,
                   reaction_colour: int, buttons_react: int,
-                  lights_react: int, sleep_after: int, effect_colour_first: int) -> dict:
+                  lights_react: int, sleep_after: int, effect_colour_first: int,
+                  bars: list[Bar], bar_speed: int, bar_animation_first: int) -> dict:
     """VIA's lighting controls, declared here rather than taken from its built-in set.
 
     VIA ships a `qmk_rgb_matrix` menu that a definition can ask for by name, and it is the
@@ -1404,6 +1411,10 @@ def lighting_menu(per_key_value: int, paint_value: int,
     What none of them is, is the *same* colour. One knob reaching across effects is the fault
     this keyboard has already had, and the reaction's colour is stored separately for that
     reason; see lighting_store.c.
+
+    Each bar also gets an animation beside its brightness, with one speed for all three after
+    the last of them. They are shown for Per Key alone, because that is the only effect that
+    reads them: every other effect draws the bars its own way.
 
     Last of the three, whether the four buttons above the keys react at all. They are keys and
     a reaction had them flashing with the typing, which is not what a strip of mode buttons
@@ -1476,6 +1487,7 @@ def lighting_menu(per_key_value: int, paint_value: int,
                      "options": [[name, value] for name, value in PAINT_VALUES],
                      "content": [f"{K100_VALUE}zone_{family}_value", K100_CHANNEL,
                                  zone_first + number * 2 + 1]},
+                    *bar_controls(family, bars, bar_speed, bar_animation_first),
                 )
             ],
         }, {
@@ -1499,6 +1511,27 @@ def lighting_menu(per_key_value: int, paint_value: int,
             ],
         }],
     }
+
+
+def bar_controls(family: str, bars: list[Bar], speed_value: int,
+                 animation_first: int) -> list[dict]:
+    """The animation for the bar of this zone, if it is one, and after the last bar the speed."""
+    numbers = [number for number, bar in enumerate(bars) if bar.family == family]
+    if not numbers:
+        return []
+    number = numbers[0]
+    per_key = only_for([effect_number("K100_PER_KEY")])
+    controls = [{"label": f"{bars[number].label} animation", "type": "dropdown",
+                 **per_key,
+                 "options": [[animation.label, animation.value] for animation in BarAnimation],
+                 "content": [f"{K100_VALUE}{family}_animation", K100_CHANNEL,
+                             animation_first + number]}]
+    if number == len(bars) - 1:
+        controls.append({"label": "Bar animation speed", "type": "range", "options": [0, 255],
+                         **per_key,
+                         "content": [f"{K100_VALUE}bar_animation_speed", K100_CHANNEL,
+                                     speed_value]})
+    return controls
 
 
 def reading_order(slot: Slot) -> tuple:
@@ -1861,7 +1894,7 @@ def check_colour_roles(drawn: list[ViaKey]):
 
 def build_via_json(drawn: list[ViaKey], keycodes: list[dict], values: dict[str, int],
                    slots: list[Slot], zones: list[tuple[str, str, int, int]],
-                   locks: list[tuple[str, str, int]]) -> dict:
+                   locks: list[tuple[str, str, int]], bars: list[Bar]) -> dict:
     """VIA v3 definition. The keymap is KLE, emitted with explicit per-row offsets."""
     # By the top edge, not the centre: a key two units tall shares its top with
     # the row it starts in and its centre with nothing, and grouping by the
@@ -1922,7 +1955,9 @@ def build_via_json(drawn: list[ViaKey], keycodes: list[dict], values: dict[str, 
                                 values["K100_VIA_BUTTONS_REACT"],
                                 values["K100_VIA_LIGHTS_REACT"],
                                 values["K100_VIA_SLEEP_AFTER"],
-                                values["K100_VIA_EFFECT_COLOUR_FIRST"]),
+                                values["K100_VIA_EFFECT_COLOUR_FIRST"],
+                                bars, values["K100_VIA_BAR_SPEED"],
+                                values["K100_VIA_BAR_ANIMATION_FIRST"]),
                   firmware_menu(values["K100_VIA_VERSION"],
                                 values["K100_VIA_LED_PROBE"],
                                 values["K100_VIA_LED_INDEX"],
@@ -2003,7 +2038,8 @@ def main() -> int:
                "K100_VIA_BUTTONS_REACT", "K100_VIA_LIGHTS_REACT",
                "K100_VIA_SLEEP_AFTER", "K100_VIA_NKRO",
                "K100_VIA_LAST_CRASH", "K100_VIA_LAST_USB_EVENT",
-               "K100_VIA_EFFECT_COLOUR_FIRST")}
+               "K100_VIA_EFFECT_COLOUR_FIRST", "K100_VIA_BAR_SPEED",
+               "K100_VIA_BAR_ANIMATION_FIRST")}
 
     # Everything that scans but did not land in the matrix must be an encoder, or the join
     # has silently dropped a key.
@@ -2023,9 +2059,10 @@ def main() -> int:
     locks = lock_leds(slots)
     buttons = button_leds(slots)
     followers = follower_leds(slots)
-    rain = find_rain_paths([Light(slot.index, slot.key.cx, slot.key.cy)
-                            for slot in slots if slot.key is not None],
-                           led_count=len(slots), key_size=UNIT)
+    positioned = [Light(slot.index, slot.key.cx, slot.key.cy)
+                  for slot in slots if slot.key is not None]
+    rain = find_rain_paths(positioned, led_count=len(slots), key_size=UNIT)
+    bars = find_bars(zones, positioned)
 
     qmk_scale = QmkScale.of(list(keys.values()))
     keyboard = build_keyboard_json(placed, slots, qmk_scale)
@@ -2042,6 +2079,10 @@ def main() -> int:
     (args.out / "layout_scale.h").write_text(build_layout_scale_h(qmk_scale))
     (args.out / "effect_colours.h").write_text(
         build_effect_colours_h(values["K100_VIA_EFFECT_COLOUR_FIRST"]))
+    (args.out / "bar_animations.h").write_text(
+        build_bar_animations_h(bars, led_count=len(slots),
+                               speed_value=values["K100_VIA_BAR_SPEED"],
+                               animation_first=values["K100_VIA_BAR_ANIMATION_FIRST"]))
     (args.out / "encoder_keys.h").write_text(build_encoder_keys_h())
     (args.out / "matrix_switches.h").write_text(build_switches_h(switches))
     (args.out / "matrix_test_led.h").write_text(build_matrix_test_led_h(*matrix_test_led(slots)))
@@ -2053,7 +2094,7 @@ def main() -> int:
     args.via_out.parent.mkdir(parents=True, exist_ok=True)
     args.via_out.write_text(
         json.dumps(build_via_json(via_keys(placed, keys, slots), keycodes, values, slots,
-                                  zones, locks),
+                                  zones, locks, bars),
                    indent=2) + "\n")
 
     entries = keyboard["rgb_matrix"]["layout"]
@@ -2074,6 +2115,8 @@ def main() -> int:
         f"{label} {first}+{count} follows LED {follows}"
         for label, first, count, follows in followers))
     print(f"rain        {len(rain.starts)} lights drops start on")
+    print(f"bars        " + ", ".join(
+        f"{bar.label} {bar.lights[0]} to {bar.lights[-1]}" for bar in bars))
     print(f"written     {args.out / 'keyboard.json'}")
     print(f"            {args.out / 'led_zones.h'}")
     print(f"            {args.out / 'lock_leds.h'}")
@@ -2082,6 +2125,7 @@ def main() -> int:
     print(f"            {args.out / 'follower_leds.h'}")
     print(f"            {args.out / 'rain_columns.h'}")
     print(f"            {args.out / 'layout_scale.h'}")
+    print(f"            {args.out / 'bar_animations.h'}")
     print(f"            {args.out / 'encoder_keys.h'}")
     print(f"            {args.out / 'matrix_switches.h'}")
     print(f"            {args.out / 'matrix_test_led.h'}")

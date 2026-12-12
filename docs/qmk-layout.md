@@ -23,6 +23,7 @@ Outputs:
 | `qmk/keyboards/corsair/k100/follower_leds.h` | lights that are not keys but light with one |
 | `qmk/keyboards/corsair/k100/rain_columns.h` | for each light, the light Digital Rain falls to next |
 | `qmk/keyboards/corsair/k100/layout_scale.h` | one key across and down in the lighting layout's units |
+| `qmk/keyboards/corsair/k100/bar_animations.h` | the bars' animations, and how far along its bar each light sits |
 | `via/k100-iso-de.json` | VIA v3 definition: layout, the labels for the keycodes this keyboard adds, and the lighting menu |
 
 A fresh run leaves the working tree unchanged, which is the point of generating them and is
@@ -562,6 +563,15 @@ A zone is made of **lights** rather than of names that start the same way, which
 the wheel's button out of the wheel's ring: `ctrlwheelb` starts with `ctrlwheel`, and a key
 belongs to whoever presses it. The logo needed the same care from the other side -- its three
 are `logoleft`, `logo` and `logoright`, so a stem with a number would have found one of them.
+
+In Per Key each of the three bars also takes an **animation**, chosen beside its brightness:
+Steady, Breathing, Wave or Rainbow, with one speed for all three. They run in the bar's own
+colour and brightness, so a bar that is off stays off, and every other effect draws the bars its
+own way and ignores them. An animation runs from one end of a bar to the other, and the bar's
+indices do not give that order -- the top bar's middle four are wired out of it -- so
+`bar_animations.h` carries each light's place along its bar, measured along whichever way the
+bar is longer. They are stored after the effect colours in the slack of VIA's custom region, so
+they cost nobody their keymap; an animation nobody set reads as Steady.
 
 ### A lock on the key that carries it
 
