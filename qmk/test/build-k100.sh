@@ -17,10 +17,11 @@
 # repository builds the same image.
 set -euo pipefail
 
-# The patches in qmk/patches are written against this QMK commit. Moving it
-# means rebasing them onto the new tree and listing the new downloads in
-# downloads.sha256.
-qmk_ref=f5db962110615fd263c3ebf9f0402e7c2b08fbe4
+# The patches in qmk/patches are written against this QMK release, by its tag
+# and the commit the tag names. Moving it means rebasing them onto the new tree
+# and listing the new downloads in downloads.sha256.
+qmk_version=0.34.8
+qmk_ref=ec8a1b6549a059cac1d284ec8b6377f63af75d05
 # The last mcux-sdk commit that changed devices/LPC54605.
 nxp_ref=2e1294859a258352db3517083bad1a277ad5544f
 part=LPC54605
@@ -88,7 +89,7 @@ unpack() {
 
 qmk="$work/qmk_firmware"
 
-echo "fetching QMK ($qmk_ref)"
+echo "fetching QMK $qmk_version ($qmk_ref)"
 fetch "https://github.com/qmk/qmk_firmware/archive/$qmk_ref.tar.gz" \
       "qmk-$qmk_ref.tar.gz"
 unpack "$cache/qmk-$qmk_ref.tar.gz" "$qmk"
@@ -165,6 +166,17 @@ cp "$repo/qmk/platforms/chibios/drivers/eeprom/"* \
 cp -r "$repo/qmk/drivers/led/issi/." "$qmk/drivers/led/issi/"
 mkdir -p "$qmk/keyboards/$keyboard"
 cp -r "$repo/qmk/keyboards/$keyboard/." "$qmk/keyboards/$keyboard/"
+
+# QMK names its own version with `git describe` in its tree, which a tarball
+# does not have, and falls back to the build date. Committing what is about to
+# be built and tagging it with the release gives describe that release, so
+# QMK_VERSION says which QMK this is -- and the keyboard reports it to VIA.
+# lib/ stays out: those are QMK's submodules, and the patch series makes one of
+# them a repository of its own.
+git -C "$qmk" add -A -- . ':(exclude)lib'
+git -C "$qmk" -c user.name=k100-qmk -c user.email=build@localhost \
+    -c commit.gpgsign=false commit -q -m "QMK $qmk_version with the K100 port"
+git -C "$qmk" tag "$qmk_version"
 
 echo "building $keyboard:$keymap, linked by $ldscript"
 make -C "$qmk" "$keyboard:$keymap" MCU_LDSCRIPT="$ldscript" "${@:2}"

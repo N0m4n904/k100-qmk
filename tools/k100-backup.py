@@ -180,6 +180,8 @@ def main() -> int:
     reported = reported_text(node, "version")
     if reported is not None:
         print(f"declares {reported}, as the keyboard words it for the application")
+    if (qmk := reported_text(node, "qmk_version")) is not None:
+        print(f"built on QMK {qmk}")
 
     rows, cols = matrix()
 

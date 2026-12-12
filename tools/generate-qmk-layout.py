@@ -1615,7 +1615,8 @@ def diagnostics_group(probe_value: int, index_value: int, rate_value: int, nkro_
     }
 
 
-def firmware_menu(version_value: int, probe_value: int, index_value: int, rate_value: int,
+def firmware_menu(version_value: int, qmk_version_value: int, probe_value: int,
+                  index_value: int, rate_value: int,
                   nkro_value: int, crash_value: int, event_value: int,
                   slots: list[Slot]) -> dict:
     """A menu that shows which firmware is on the keyboard, asked of the keyboard.
@@ -1625,6 +1626,8 @@ def firmware_menu(version_value: int, probe_value: int, index_value: int, rate_v
     value, which it renders as the text the keyboard returns -- so the version shown here is
     one the keyboard was asked for, not a number this file claims. A definition loaded against
     a different build says so by showing that build's version. See via_values.c.
+
+    Below it, the QMK release the firmware was built on, asked of the keyboard the same way.
     """
     return {
         "label": "Firmware",
@@ -1634,6 +1637,8 @@ def firmware_menu(version_value: int, probe_value: int, index_value: int, rate_v
                 "content": [
                     {"label": "Version", "type": "label",
                      "content": [f"{K100_VALUE}version", K100_CHANNEL, version_value]},
+                    {"label": "QMK version", "type": "label",
+                     "content": [f"{K100_VALUE}qmk_version", K100_CHANNEL, qmk_version_value]},
                 ],
             },
             diagnostics_group(probe_value, index_value, rate_value, nkro_value, crash_value,
@@ -1959,6 +1964,7 @@ def build_via_json(drawn: list[ViaKey], keycodes: list[dict], values: dict[str, 
                                 bars, values["K100_VIA_BAR_SPEED"],
                                 values["K100_VIA_BAR_ANIMATION_FIRST"]),
                   firmware_menu(values["K100_VIA_VERSION"],
+                                values["K100_VIA_QMK_VERSION"],
                                 values["K100_VIA_LED_PROBE"],
                                 values["K100_VIA_LED_INDEX"],
                                 values["K100_VIA_LIGHTING_RATE"],
@@ -2039,7 +2045,7 @@ def main() -> int:
                "K100_VIA_SLEEP_AFTER", "K100_VIA_NKRO",
                "K100_VIA_LAST_CRASH", "K100_VIA_LAST_USB_EVENT",
                "K100_VIA_EFFECT_COLOUR_FIRST", "K100_VIA_BAR_SPEED",
-               "K100_VIA_BAR_ANIMATION_FIRST")}
+               "K100_VIA_BAR_ANIMATION_FIRST", "K100_VIA_QMK_VERSION")}
 
     # Everything that scans but did not land in the matrix must be an encoder, or the join
     # has silently dropped a key.

@@ -33,8 +33,8 @@ What is needed:
 | `constants.py` `CHIBIOS_PROCESSORS` | how QMK decides a target is ChibiOS and not AVR | **patch** |
 | `chibios_config.h` `CPU_CLOCK` | every family defines one; QMK's timer code needs it | **patch** |
 
-The four patched hunks are all in one patch, which applies cleanly to the QMK commit named by
-`qmk_ref` in `qmk/test/build-k100.sh`. **Three of the four were found by building, and all three fail in
+The four patched hunks are all in one patch, which applies cleanly to the QMK release named by
+`qmk_version` and `qmk_ref` in `qmk/test/build-k100.sh`. **Three of the four were found by building, and all three fail in
 a way that points somewhere else** — a missing schema entry presents as a keyboard with no
 layouts, a missing `CHIBIOS_PROCESSORS` entry ends up in the *AVR* bootloader makefile, and a
 missing `CPU_CLOCK` is an undeclared identifier in an unrelated header.
@@ -93,6 +93,13 @@ and `lpc_usb_clock_init` are all in it, so every layer of the port is reached.
 
 Every layer of it has since been exercised on the keyboard: it types, it drives all 190
 LEDs, both rotaries turn, and VIA configures it.
+
+### Which QMK a build is on
+
+QMK names its version with `git describe` in its own tree, and a tarball has no history, so
+`QMK_VERSION` used to be the build date. The script commits the patched tree and tags it with
+`qmk_version` before building, which makes `QMK_VERSION` the release. The keyboard reports it
+under VIA › Firmware, below its own version.
 
 ### Submodules: use the pinned commits, not the branch heads
 

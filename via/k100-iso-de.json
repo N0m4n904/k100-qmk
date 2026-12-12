@@ -1142,6 +1142,15 @@
                 0,
                 2
               ]
+            },
+            {
+              "label": "QMK version",
+              "type": "label",
+              "content": [
+                "id_k100_qmk_version",
+                0,
+                44
+              ]
             }
           ]
         },

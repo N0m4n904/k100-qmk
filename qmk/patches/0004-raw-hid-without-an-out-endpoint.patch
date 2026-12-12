@@ -84,7 +84,7 @@
 +++ b/tmk_core/protocol/chibios/usb_main.c
 @@ -233,6 +233,54 @@
  
- static uint8_t _Alignas(4) set_report_buf[2];
+ static uint8_t _Alignas(4) control_out_buf[FIXED_CONTROL_ENDPOINT_SIZE]; // Some low level drivers copy a whole control packet regardless of the requested transfer size. Shared by all EP0 OUT handlers; ChibiOS runs one control transfer at a time.
  
 +#if defined(RAW_ENABLE) && defined(RAW_HID_NO_OUT_ENDPOINT)
 +/*
@@ -139,7 +139,7 @@
  
 @@ -279,6 +327,21 @@
  #endif
-                                 usbSetupTransfer(usbp, set_report_buf, sizeof(set_report_buf), set_led_transfer_cb);
+                                 usbSetupTransfer(usbp, control_out_buf, 2, set_led_transfer_cb);
                                  return true;
 +#if defined(RAW_ENABLE) && defined(RAW_HID_NO_OUT_ENDPOINT)
 +                            case RAW_INTERFACE: {

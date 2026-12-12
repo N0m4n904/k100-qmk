@@ -77,6 +77,8 @@ _Static_assert(K100_VIA_BAR_SPEED >= K100_VIA_EFFECT_COLOUR_FIRST + K100_EFFECT_
                "the effect colours have grown into the bar controls' values");
 _Static_assert(K100_VIA_BAR_ANIMATION_FIRST > K100_VIA_BAR_SPEED,
                "the bar animations start on the bar speed's value");
+_Static_assert(K100_VIA_QMK_VERSION >= K100_VIA_BAR_ANIMATION_FIRST + K100_BAR_COUNT,
+               "the bar animations have grown into the QMK version's value");
 
 /** What an unpainted LED is: white, and as bright as the wheel is set. */
 #define K100_COLOUR_DEFAULT ((k100_colour_t){.hue = 0, .sat = 0, .val = UINT8_MAX})

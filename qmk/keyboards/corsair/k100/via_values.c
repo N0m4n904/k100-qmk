@@ -26,6 +26,7 @@
  */
 
 #include "quantum.h"
+#include "version.h"
 #include "via.h"
 
 #include "effect_colours.h"
@@ -83,6 +84,24 @@ static void describe_nkro(uint8_t *out) {
     *out = '\0';
 }
 
+/**
+ * @brief   The QMK release the firmware was built on, as text for VIA to display.
+ *
+ * @details QMK's own QMK_VERSION, which the build gets from the release tag; see
+ *          qmk/test/build-k100.sh. Cut to what fits in the reply, which is the report after
+ *          its three header bytes, and always terminated.
+ */
+static void describe_qmk_version(uint8_t *out, uint8_t room) {
+    const char *version = QMK_VERSION;
+    uint8_t     at      = 0;
+
+    while (version[at] != '\0' && at + 1 < room) {
+        out[at] = (uint8_t)version[at];
+        at++;
+    }
+    out[at] = '\0';
+}
+
 /** No LED, for a probe that is showing none. There are 190 and this is not one. */
 #define PROBE_NONE UINT8_MAX
 
@@ -117,8 +136,6 @@ void k100_led_probe_paint(void) {
 }
 
 void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
-    (void)length;
-
     // data = [ command_id, channel_id, value_id, value_data ]
     uint8_t *command_id = &data[0];
     uint8_t *channel_id = &data[1];
@@ -225,6 +242,9 @@ void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
                     return;
                 case K100_VIA_VERSION:
                     describe_version(value_data);
+                    return;
+                case K100_VIA_QMK_VERSION:
+                    describe_qmk_version(value_data, length - (uint8_t)(value_data - data));
                     return;
                 case K100_VIA_LED_PROBE:
                     value_data[0] = probe_lit ? 1 : 0;

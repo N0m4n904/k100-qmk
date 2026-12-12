@@ -141,6 +141,11 @@ enum k100_via_value {
     /** The animation of each light bar, one value each from here in the order bar_animations.h
         lists the bars. */
     K100_VIA_BAR_ANIMATION_FIRST = 41,
+    /**
+     * The QMK release the firmware was built on, as text. Past the bar animations' run, which
+     * lighting_store.c checks.
+     */
+    K100_VIA_QMK_VERSION = 44,
 };
 
 /**
