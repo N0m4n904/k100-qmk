@@ -138,6 +138,12 @@ bool rgb_matrix_indicators_kb(void) {
        underneath it is decoration. See wheel_ring.c. */
     k100_wheel_ring_paint();
 
+    /* Whether VIA can read the switches, which any program on the host can then
+       do as well. Lit whatever the lighting is doing, the key lighting being off
+       included: it is the one state here that is a question of who is reading.
+       See matrix_test.c. */
+    k100_matrix_test_paint();
+
     /* Last, so that a probed LED shows even where an icon would otherwise sit:
        the point of it is to find out what a given index lights. */
     k100_led_probe_paint();

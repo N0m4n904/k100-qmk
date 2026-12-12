@@ -15,6 +15,14 @@ SRC += is31fl3743b_leds.c
 # which printed icon is a property of the board, not a preference.
 SRC += indicators.c
 
+# Where each key event goes: to the files whose keycodes it may be, in turn.
+SRC += key_events.c
+
+# The key that opens VIA's matrix test, through QMK's secure state, which is what
+# QMK asks before it answers that request with anything but zeros.
+SECURE_ENABLE = yes
+SRC += matrix_test.c
+
 # What the wheel button and the profile-switch key do to the lighting. Keyboard
 # level because the keys are: neither has a HID meaning to fall back on, so
 # without this they do nothing of their own.

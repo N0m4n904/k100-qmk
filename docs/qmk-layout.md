@@ -283,7 +283,7 @@ same set, so a renamed or added key stops the build instead of shifting every LE
   it switched belong to the stock firmware, and turning the lighting off and on is the nearest
   thing this one has, beside the wheel that sets the brightness. It was `KC_NO`, which VIA
   draws as a blank key.
-- **`fn`** is `MO(1)`, and layer 1 passes everything through except seven keys. Two are there
+- **`fn`** is `MO(1)`, and layer 1 passes everything through except eight keys. Two are there
   because the keyboard would otherwise have no way to do them at all: **Fn+Esc** is `QK_BOOT`,
   the only route back to Corsair's bootloader a user can take deliberately, and
   **Fn+Backspace** is `EE_CLR`, the only way back to the compiled defaults once something has
@@ -294,7 +294,11 @@ same set, so a renamed or added key stops the build instead of shifting every LE
   **Fn+3** and **Fn+4** are `TG(2)` and `TG(3)`, which switch the third and the fourth layer on
   and off; both start transparent. QMK's tri-layer keys are built in as well, because VIA turns
   them on, but `fn` is not one: with the third layer switched on, the lower tri-layer key held
-  would switch the fourth on too.
+  would switch the fourth on too. **Fn+M** is `K100_MATRIX_TEST`, which opens VIA's matrix
+  test: QMK answers that request with zeros unless its secure state is unlocked, because the
+  answer is every switch as it is held, to any program on the host. The key unlocks it at the
+  keyboard, every key press keeps it open, and a minute with none closes it, as does the key
+  again. M is red while it is open. See `matrix_test.c`.
 
 ### Watching Fn+N actually switch
 

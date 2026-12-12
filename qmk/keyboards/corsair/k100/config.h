@@ -60,13 +60,14 @@
  * when each of those colours took a brightness, and again when the lock keys
  * were given a colour of their own, and again when the wheel's and the
  * roller's turns became keys on positions no switch holds, and again when
- * Fn+3 and Fn+4 were given the third and the fourth layer. Every
+ * Fn+3 and Fn+4 were given the third and the fourth layer, and again when Fn+M
+ * was given the matrix test. Every
  * entry here is a keymap change, or a change to the shape of what is stored,
  * that the stored copy would otherwise have outlived -- which is what this
  * number is for, and what forgetting it looks like: a key that still does the
  * old thing however correct the build is.
  */
-#define EECONFIG_MAGIC_NUMBER (uint16_t)0xFED6
+#define EECONFIG_MAGIC_NUMBER (uint16_t)0xFED4
 
 /*
  * Room for one colour per LED, which is what VIA's key painter writes.
@@ -127,6 +128,13 @@
  * cannot have an opinion here, because via_eeprom_is_valid() is not weak.
  */
 #define VIA_EEPROM_VERSION EECONFIG_MAGIC_NUMBER
+
+/*
+ * How long VIA's matrix test stays open with no key pressed: long enough to go
+ * round a keyboard's worth of switches, short enough that a test forgotten
+ * about closes by itself. See matrix_test.c.
+ */
+#define SECURE_IDLE_TIMEOUT 60000
 
 /*
  * Remember which keys were pressed and how long ago, which is what makes an

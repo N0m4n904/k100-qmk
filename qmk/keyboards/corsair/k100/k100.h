@@ -25,6 +25,9 @@ enum k100_keycodes {
 
     /** Turns the key lighting off and back on. The status icons stay lit. */
     K100_LIGHTS_TOGGLE,
+
+    /** Lets VIA's key tester read the switches until a minute passes with no key pressed. See matrix_test.c. */
+    K100_MATRIX_TEST,
 };
 
 /**
@@ -319,6 +322,9 @@ void k100_wheel_ring_paint(void);
  * under any lighting including none; see via_values.c for what it is for.
  */
 void k100_led_probe_paint(void);
+
+/** @brief Lights the matrix test key's LED while the test is open. From the indicator hook. */
+void k100_matrix_test_paint(void);
 
 /*
  * Matrix internals shared with the bootloader-entry check.

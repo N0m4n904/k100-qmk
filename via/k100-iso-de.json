@@ -418,6 +418,11 @@
       "name": "Lights",
       "title": "Turns the key lighting off and on. The status icons stay lit.",
       "shortName": "Light"
+    },
+    {
+      "name": "Matrix Test",
+      "title": "Lets the key tester read the switches until a minute passes with no key pressed. Any program on the computer can read them while it is open.",
+      "shortName": "Matrix"
     }
   ],
   "menus": [

@@ -34,6 +34,7 @@
 #include "via.h"
 
 #include "k100.h"
+#include "key_events.h"
 
 #ifdef RGB_MATRIX_ENABLE
 
@@ -73,7 +74,7 @@ static void step_effect(void) {
     }
 }
 
-bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
+bool k100_lighting_key(uint16_t keycode, keyrecord_t *record) {
     if (keycode == K100_RGB_EFFECT && record->event.pressed) {
         step_effect();
         k100_via_sync_value(id_qmk_rgb_matrix_channel, id_qmk_rgb_matrix_effect);
@@ -91,7 +92,7 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
         return false;
     }
 
-    return process_record_user(keycode, record);
+    return true;
 }
 
 #endif /* RGB_MATRIX_ENABLE */
