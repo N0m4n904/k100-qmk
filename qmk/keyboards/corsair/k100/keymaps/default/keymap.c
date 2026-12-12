@@ -23,7 +23,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         /* P1_25 */ K100_LIGHTS_TOGGLE, K100_RGB_EFFECT   , GU_TOGG           , KC_MUTE           , KC_VOLU           , KC_VOLD           , RM_VALD           , RM_VALU           , KC_MSTP           , KC_MPRV           , KC_MPLY           , KC_MNXT           
     ),
 
-    // The Fn layer passes everything through except five keys, and what each of the five
+    // The Fn layer passes everything through except seven keys, and what each of the seven
     // is for is in FN_OVERRIDES in the generator. In short:
     //
     //   Fn+Esc        the way back to Corsair's bootloader; see bootloader.c for why a
@@ -33,9 +33,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     //                 stored over them -- they outlive a reflash.
     //   Fn+N          all keys at once, or the six a host that cannot read that understands.
     //   Fn+Left/Right the effect speed, which has no control of its own on the keyboard.
+    //   Fn+3, Fn+4    the third and the fourth layer, on and off.
     [1] = LAYOUT_k100_iso_de(
         /* P1_18 */ KC_TRNS           , QK_BOOT           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           ,
-        /* P1_19 */ KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , EE_CLR            , KC_TRNS           , KC_TRNS           , KC_TRNS           ,
+        /* P1_19 */ KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , TG(2)             , TG(3)             , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , EE_CLR            , KC_TRNS           , KC_TRNS           , KC_TRNS           ,
         /* P1_20 */ KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           ,
         /* P1_21 */ KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           ,
         /* P1_22 */ KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , NK_TOGG           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           ,

@@ -59,13 +59,14 @@
  * speed, again when the per-key colours took a region of their own, and again
  * when each of those colours took a brightness, and again when the lock keys
  * were given a colour of their own, and again when the wheel's and the
- * roller's turns became keys on positions no switch holds. Every
+ * roller's turns became keys on positions no switch holds, and again when
+ * Fn+3 and Fn+4 were given the third and the fourth layer. Every
  * entry here is a keymap change, or a change to the shape of what is stored,
  * that the stored copy would otherwise have outlived -- which is what this
  * number is for, and what forgetting it looks like: a key that still does the
  * old thing however correct the build is.
  */
-#define EECONFIG_MAGIC_NUMBER (uint16_t)0xFED8
+#define EECONFIG_MAGIC_NUMBER (uint16_t)0xFED6
 
 /*
  * Room for one colour per LED, which is what VIA's key painter writes.

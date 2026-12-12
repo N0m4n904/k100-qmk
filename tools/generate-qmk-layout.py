@@ -162,12 +162,20 @@ ENCODERS = [
 # **Fn+Left and Fn+Right** set the effect speed, which is the one lighting value with no
 # control of its own on the keyboard: the wheel sets the brightness, the button beside it steps
 # the effect, and the key beside that turns the lighting off.
+#
+# **Fn+3 and Fn+4** switch the third and fourth layer on and off, which nothing else reaches.
+# The number is the layer's, counted from one. Both keys pass through those layers, so the same
+# keys switch them off again. Fn stays MO(1) rather than QMK's tri-layer lower key: with the
+# third layer switched on, holding that key would read as both tri-layer keys held and switch
+# the fourth on too.
 FN_OVERRIDES = {
     "esc": "QK_BOOT",
     "bspace": "EE_CLR",
     "n": "NK_TOGG",
     "left": "RM_SPDD",
     "right": "RM_SPDU",
+    "3": "TG(2)",
+    "4": "TG(3)",
 }
 
 # The RGB effects this firmware is built with, in the order QMK numbers them.
@@ -1130,7 +1138,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {{
 {layer(False)}
     ),
 
-    // The Fn layer passes everything through except five keys, and what each of the five
+    // The Fn layer passes everything through except seven keys, and what each of the seven
     // is for is in FN_OVERRIDES in the generator. In short:
     //
     //   Fn+Esc        the way back to Corsair's bootloader; see bootloader.c for why a
@@ -1140,6 +1148,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {{
     //                 stored over them -- they outlive a reflash.
     //   Fn+N          all keys at once, or the six a host that cannot read that understands.
     //   Fn+Left/Right the effect speed, which has no control of its own on the keyboard.
+    //   Fn+3, Fn+4    the third and the fourth layer, on and off.
     [1] = LAYOUT_k100_iso_de(
 {layer(True)}
     ),
