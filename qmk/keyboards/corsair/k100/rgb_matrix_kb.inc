@@ -38,6 +38,10 @@ RGB_MATRIX_EFFECT(K100_REACTIVE_SPLASH)
 RGB_MATRIX_EFFECT(K100_BREATHING)
 RGB_MATRIX_EFFECT(K100_STARLIGHT)
 RGB_MATRIX_EFFECT(K100_RAINDROPS)
+RGB_MATRIX_EFFECT(K100_SPIRAL)
+RGB_MATRIX_EFFECT(K100_PINWHEEL)
+RGB_MATRIX_EFFECT(K100_OUT_IN)
+RGB_MATRIX_EFFECT(K100_GRADIENT)
 
 #ifdef RGB_MATRIX_CUSTOM_EFFECT_IMPLS
 
@@ -81,6 +85,14 @@ _Static_assert(RGB_MATRIX_CUSTOM_K100_STARLIGHT == 9,
                "the VIA definition sends 9 for Starlight; regenerate it with tools/generate-qmk-layout.py");
 _Static_assert(RGB_MATRIX_CUSTOM_K100_RAINDROPS == 10,
                "the VIA definition sends 10 for Raindrops; regenerate it with tools/generate-qmk-layout.py");
+_Static_assert(RGB_MATRIX_CUSTOM_K100_SPIRAL == 11,
+               "the VIA definition sends 11 for Rainbow Spiral; regenerate it with tools/generate-qmk-layout.py");
+_Static_assert(RGB_MATRIX_CUSTOM_K100_PINWHEEL == 12,
+               "the VIA definition sends 12 for Rainbow Pinwheel; regenerate it with tools/generate-qmk-layout.py");
+_Static_assert(RGB_MATRIX_CUSTOM_K100_OUT_IN == 13,
+               "the VIA definition sends 13 for Rainbow Out-In; regenerate it with tools/generate-qmk-layout.py");
+_Static_assert(RGB_MATRIX_CUSTOM_K100_GRADIENT == 14,
+               "the VIA definition sends 14 for Rainbow Gradient; regenerate it with tools/generate-qmk-layout.py");
 
 #include "effects/rainbows.inc"
 #include "effects/off.inc"

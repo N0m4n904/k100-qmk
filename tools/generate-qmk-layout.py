@@ -245,6 +245,14 @@ ANIMATIONS = {
                        "travels": False, "custom": True, "own_colour": (32, 255)},
     "K100_RAINDROPS": {"label": "Raindrops", "colour": False, "speed": True, "reacts": False,
                        "travels": False, "custom": True, "own_colour": (124, 255)},
+    "K100_SPIRAL": {"label": "Rainbow Spiral", "colour": False, "speed": True, "reacts": False,
+                    "travels": False, "custom": True},
+    "K100_PINWHEEL": {"label": "Rainbow Pinwheel", "colour": False, "speed": True,
+                      "reacts": False, "travels": False, "custom": True},
+    "K100_OUT_IN": {"label": "Rainbow Out-In", "colour": False, "speed": True, "reacts": False,
+                    "travels": False, "custom": True},
+    "K100_GRADIENT": {"label": "Rainbow Gradient", "colour": False, "speed": False,
+                      "reacts": False, "travels": False, "custom": True},
 }
 
 # QMK's channel for the RGB matrix and the prefix VIA's own menu gives its four values,

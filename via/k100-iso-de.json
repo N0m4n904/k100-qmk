@@ -488,6 +488,22 @@
                 [
                   "Raindrops",
                   10
+                ],
+                [
+                  "Rainbow Spiral",
+                  11
+                ],
+                [
+                  "Rainbow Pinwheel",
+                  12
+                ],
+                [
+                  "Rainbow Out-In",
+                  13
+                ],
+                [
+                  "Rainbow Gradient",
+                  14
                 ]
               ],
               "content": [
@@ -503,7 +519,7 @@
                 0,
                 255
               ],
-              "showIf": "{id_qmk_rgb_matrix_effect} == 2 || {id_qmk_rgb_matrix_effect} == 3 || {id_qmk_rgb_matrix_effect} == 6 || {id_qmk_rgb_matrix_effect} == 7 || {id_qmk_rgb_matrix_effect} == 8 || {id_qmk_rgb_matrix_effect} == 9 || {id_qmk_rgb_matrix_effect} == 10",
+              "showIf": "{id_qmk_rgb_matrix_effect} == 2 || {id_qmk_rgb_matrix_effect} == 3 || {id_qmk_rgb_matrix_effect} == 6 || {id_qmk_rgb_matrix_effect} == 7 || {id_qmk_rgb_matrix_effect} == 8 || {id_qmk_rgb_matrix_effect} == 9 || {id_qmk_rgb_matrix_effect} == 10 || {id_qmk_rgb_matrix_effect} == 11 || {id_qmk_rgb_matrix_effect} == 12 || {id_qmk_rgb_matrix_effect} == 13",
               "content": [
                 "id_qmk_rgb_matrix_effect_speed",
                 3,
