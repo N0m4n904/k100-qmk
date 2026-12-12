@@ -20,6 +20,7 @@
 #include "quantum.h"
 
 #include "k100.h"
+#include "matrix_switches.h"
 
 /*
  * Strobes occupy P1_18..P1_25 and senses P1_0..P1_17, which is what makes the
@@ -128,7 +129,9 @@ bool matrix_scan_custom(matrix_row_t current_matrix[]) {
         sensed = ~sensed & SENSE_MASK;
 #endif
 
-        matrix_row_t pressed = (matrix_row_t)sensed;
+        // A position with no switch is a key the keymap may still hold: the
+        // wheel's and the roller's turns are mapped there. See encoder_keys.c.
+        matrix_row_t pressed = (matrix_row_t)sensed & k100_switch_rows[row];
         if (current_matrix[row] != pressed) {
             current_matrix[row] = pressed;
             changed             = true;

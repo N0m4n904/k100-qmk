@@ -20,9 +20,12 @@ SRC += indicators.c
 # without this they do nothing of their own.
 SRC += lighting_keys.c
 
-# What the wheel and the roller do when they turn. Keyboard level for the same
-# reason: which rotary is which is a property of the board.
-SRC += encoders.c
+# What a brightness keycode shows on the wheel's ring and tells VIA, wherever it
+# is mapped.
+SRC += brightness_keys.c
+
+# The wheel's and the roller's turns tapping the keys VIA shows for them.
+SRC += encoder_keys.c
 
 # The ring around the wheel showing what the wheel is set to. Keyboard level
 # because the ring is: eight lights in a circle around that one knob, and the
@@ -115,6 +118,6 @@ MCU_LDSCRIPT = LPC546xx_app_at_64k
 # matrix is never quiet and nothing is ever reported, however cleanly a real
 # key is read. Per-key debouncing lets a key through on its own merits.
 #
-# Safe here: all twenty positions that read as permanently pressed are ones the
-# layout leaves empty, so none of them can report a stuck key.
+# Safe here: all twenty positions that read as permanently pressed hold no
+# switch, and matrix.c lets through only the positions that do.
 DEBOUNCE_TYPE = sym_eager_pk

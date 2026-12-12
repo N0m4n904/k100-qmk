@@ -69,7 +69,8 @@ senses are a contiguous block from bit 0, so one 32-bit port read is a whole row
 switches present as ordinary contacts — the optical sensing happens inside the switch — but
 they need **500 µs** per strobe to settle rather than the 20 µs first guessed, because a
 strobe has to light an emitter and let a phototransistor answer. Debouncing is per key, since
-several positions with no switch in them flicker continuously. `docs/pin-mapping.md`.
+several positions with no switch in them flicker continuously, and the scan lets through only
+the positions that hold a switch. `docs/pin-mapping.md`.
 
 **The lighting.** 190 LEDs across three IS31FL3743B drivers on SPI3 at 12 MHz. Which index
 lights which LED is Corsair's wiring and agrees with neither the key matrix nor the physical

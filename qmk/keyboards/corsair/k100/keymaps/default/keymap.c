@@ -6,9 +6,9 @@
 // Rows are the keyboard's real strobe lines and columns its sense lines, so a position here
 // is the electrical one. See docs/pin-mapping.md.
 //
-// Not in the matrix, because neither rotation is scanned:
-// iCUE dial: ctrlwheelccw / ctrlwheelcw -- not scanned; encoder 0 on P1_28/P1_29
-// volume roller: voldn / volup -- not scanned; encoder 1 on P1_30/P1_31
+// The rotary controls, whose rotations are not scanned:
+// iCUE dial: encoder 0 on P1_28/P1_29, whose turns tap the keys at 7,7 (ctrlwheelcw) and 7,6 (ctrlwheelccw)
+// volume roller: encoder 1 on P1_31/P1_30, whose turns tap the keys at 7,4 (volup) and 7,5 (voldn)
 #include QMK_KEYBOARD_H
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -20,7 +20,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         /* P1_22 */ MC_4              , KC_LSFT           , KC_NUBS           , KC_Z              , KC_X              , KC_C              , KC_V              , KC_B              , KC_N              , KC_M              , KC_COMM           , KC_DOT            , KC_SLSH           , KC_RSFT           , KC_UP             ,
         /* P1_23 */ MC_5              , KC_LCTL           , KC_LGUI           , KC_LALT           , KC_SPC            , KC_RALT           , MO(1)             , KC_APP            , KC_RCTL           , KC_LEFT           , KC_DOWN           , KC_RGHT           ,
         /* P1_24 */ KC_P0             , KC_PDOT           , KC_P1             , KC_P2             , KC_P3             , KC_PENT           , KC_P4             , KC_P5             , KC_P6             , KC_P7             , KC_P8             , KC_P9             , KC_PPLS           , KC_NUM            , KC_PSLS           , KC_PAST           , KC_PMNS           ,
-        /* P1_25 */ K100_LIGHTS_TOGGLE, K100_RGB_EFFECT   , GU_TOGG           , KC_MUTE           , KC_MSTP           , KC_MPRV           , KC_MPLY           , KC_MNXT           
+        /* P1_25 */ K100_LIGHTS_TOGGLE, K100_RGB_EFFECT   , GU_TOGG           , KC_MUTE           , KC_VOLU           , KC_VOLD           , RM_VALD           , RM_VALU           , KC_MSTP           , KC_MPRV           , KC_MPLY           , KC_MNXT           
     ),
 
     // The Fn layer passes everything through except five keys, and what each of the five
@@ -41,6 +41,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         /* P1_22 */ KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , NK_TOGG           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           ,
         /* P1_23 */ KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , RM_SPDD           , KC_TRNS           , RM_SPDU           ,
         /* P1_24 */ KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           ,
-        /* P1_25 */ KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           
+        /* P1_25 */ KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           , KC_TRNS           
     ),
 };

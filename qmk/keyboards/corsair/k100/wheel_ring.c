@@ -16,7 +16,7 @@
  * K100_WHEEL_SWEEP_MS.
  *
  * **Only the brightness, and the roller gets nothing.** The volume is the host's,
- * and a keyboard is never told what it is: `encoders.c` taps KC_VOLU and KC_VOLD,
+ * and a keyboard is never told what it is: the roller sends KC_VOLU and KC_VOLD,
  * which asks for a change and is not an answer. A ring filled to a level this
  * firmware worked out by counting its own requests would be showing what it last
  * asked for rather than what is so, which is the same reason the mute icon above

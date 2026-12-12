@@ -58,13 +58,14 @@
  * became VIA's macros, again when the Fn layer took on NKRO and the effect
  * speed, again when the per-key colours took a region of their own, and again
  * when each of those colours took a brightness, and again when the lock keys
- * were given a colour of their own. Every
+ * were given a colour of their own, and again when the wheel's and the
+ * roller's turns became keys on positions no switch holds. Every
  * entry here is a keymap change, or a change to the shape of what is stored,
  * that the stored copy would otherwise have outlived -- which is what this
  * number is for, and what forgetting it looks like: a key that still does the
  * old thing however correct the build is.
  */
-#define EECONFIG_MAGIC_NUMBER (uint16_t)0xFEDA
+#define EECONFIG_MAGIC_NUMBER (uint16_t)0xFED8
 
 /*
  * Room for one colour per LED, which is what VIA's key painter writes.
@@ -241,7 +242,7 @@
  * switch needs. Measured on hardware it is not enough: with a switch installed
  * and held down, its bit in raw_matrix never changes, while every position
  * that has no key at all reads as pressed. The scan runs, the map is right --
- * all twenty of those stuck bits land on positions the layout leaves empty,
+ * all twenty of those stuck bits land on positions that hold no switch,
  * which noise would not do -- and the one thing left between asserting a
  * strobe and reading a meaningful answer is time.
  *

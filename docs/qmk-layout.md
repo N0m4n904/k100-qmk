@@ -90,14 +90,25 @@ matrix. The generator emits an `encoder` block for both pairs.
 
 **Which pair is which was settled by turning them**, which is the only way it could be: the
 first pair is the iCUE wheel and the second the volume roller, as the order above guessed.
-What each does is decided in `encoders.c`, where the wheel sets the lighting's brightness and
-the roller the volume, so the rotations are deliberately not remappable and no `encoder_map`
-is emitted.
+
+Each turn is a key in VIA. VIA shows an encoder as a knob whose turns can only be typed in as
+keycodes, labelled clockwise and anticlockwise, which a roller does not have. So each turn is a
+key on a matrix position that holds no switch, where ckb-next places it: the wheel's
+`ctrlwheelccw` at 7,6 and `ctrlwheelcw` at 7,7 either side of its button, and the roller's
+`volup` at 7,4 over `voldn` at 7,5. `encoder_keys.c` taps the key on every turn, so the keymap
+maps it like any other key, per layer, with `RM_VALD`/`RM_VALU` and `KC_VOLU`/`KC_VOLD` by
+default. The VIA definition shares out the room between the neighbouring keys among a
+control's keys, because ckb-next draws them overlapping.
+
+`matrix.c` lets through only the positions that hold a switch, which the generator writes to
+`matrix_switches.h`. Row 7, senses 4 to 12, reads as permanently pressed, and a turn key there
+would otherwise be held down for good.
 
 The directions had to be measured the same way, and only one of them was right: rolling the
-volume roller away from the user reports *anticlockwise*, so its two cases are crossed in
-`encoders.c`. QMK's `ENCODER_DIRECTION_FLIP` is no use for that, because it would turn the
-wheel round with it.
+volume roller away from the user reports *anticlockwise* on `P1_30`/`P1_31`, so its pins are
+emitted B first. QMK's `ENCODER_DIRECTION_FLIP` is no use for that, because it would turn the
+wheel round with it. Clockwise means away from the user on both: the wheel's right-hand key and
+the roller's upper one.
 
 ## ISO DE specifics
 
@@ -754,7 +765,7 @@ somebody is turning it down. The status icons are already written unscaled for t
 reason.
 
 **The volume roller gets no such thing.** The volume is the host's, and a keyboard is never
-told what it is: `encoders.c` taps `KC_VOLU` and `KC_VOLD`, which asks for a change and is not
+told what it is: the roller sends `KC_VOLU` and `KC_VOLD`, which asks for a change and is not
 an answer. A ring filled to a level worked out by counting our own requests would be showing
 what we last asked for rather than what is so, which is the same reason the mute icon above
 the keys stays dark. The brightness is the keyboard's own number and is read back from it.

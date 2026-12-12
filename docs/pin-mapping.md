@@ -303,8 +303,8 @@ a matrix key, which is consistent with the firmware having a `dialAssignmentMute
 `dialStopSemaphore` and treating the dial as its own subsystem. Note the wheel *button* **is**
 in the matrix, at strobe 7 sense 1; only the rotation is not.
 
-For the QMK port this means **two encoders** plus the 119 matrix positions, and `encoder_map`
-rather than matrix entries for the rotations.
+For the QMK port this means **two encoders** plus the 119 matrix positions. Each rotation
+taps a key on a matrix position that holds no switch; see docs/qmk-layout.md.
 
 Reproduce the decoded matrix with `tools/extract-matrix-map.py`.
 
@@ -945,7 +945,7 @@ Which of the four is which channel of which encoder, and which way round. **Sett
 other end**: the firmware was built with the pairs grouped adjacently and in the order the
 image's own tables list them, and turning both controls showed the grouping is right -- the
 wheel sets the brightness and the roller the volume, each from its own pair. Only the roller's
-direction came out inverted, which `encoders.c` crosses. So the quadrature was never read off
+direction came out inverted, which its pins, named B first, turn round. So the quadrature was never read off
 `PIN[1]`; one turn of each answered it instead.
 
 The measurement is still the way to settle it on another unit, or if a pairing ever looks

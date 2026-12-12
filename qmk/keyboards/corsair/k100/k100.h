@@ -301,9 +301,9 @@ void k100_frame_rendered(void);
 void k100_lighting_rate_get(uint8_t *value_data);
 
 /**
- * @brief   The iCUE wheel has been turned, so the ring around it shows the level.
+ * @brief   The brightness is being changed, so the ring around the wheel shows the level.
  *
- * @details Called from encoders.c, which is where a detent arrives. The ring shows the
+ * @details Called from brightness_keys.c, for every brightness keycode. The ring shows the
  *          brightness for a moment and then goes back to whatever the lighting was doing; see
  *          wheel_ring.c, including why the volume roller has no such thing.
  */

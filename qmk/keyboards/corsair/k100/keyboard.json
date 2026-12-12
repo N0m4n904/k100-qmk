@@ -1491,8 +1491,8 @@
         "pin_b": "P1_29"
       },
       {
-        "pin_a": "P1_30",
-        "pin_b": "P1_31"
+        "pin_a": "P1_31",
+        "pin_b": "P1_30"
       }
     ]
   },
@@ -2763,6 +2763,50 @@
           "w": 1.08,
           "h": 0.75,
           "label": "Mute"
+        },
+        {
+          "matrix": [
+            7,
+            4
+          ],
+          "x": 21.25,
+          "y": 0.42,
+          "w": 1.5,
+          "h": 0.5,
+          "label": "Volume Up"
+        },
+        {
+          "matrix": [
+            7,
+            5
+          ],
+          "x": 21.25,
+          "y": 0.75,
+          "w": 1.5,
+          "h": 0.5,
+          "label": "Volume down"
+        },
+        {
+          "matrix": [
+            7,
+            6
+          ],
+          "x": 2.08,
+          "y": 0.17,
+          "w": 0.5,
+          "h": 1.33,
+          "label": "Control Wheel Counterclockwise"
+        },
+        {
+          "matrix": [
+            7,
+            7
+          ],
+          "x": 3.25,
+          "y": 0.17,
+          "w": 0.5,
+          "h": 1.33,
+          "label": "Control Wheel Clockwise"
         },
         {
           "matrix": [
