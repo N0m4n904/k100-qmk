@@ -604,9 +604,9 @@ Three things in it are decisions rather than mechanics:
 - **The keymap is written last.** Its half-written state is the one worth least -- a keyboard
   with the wrong keycodes on some keys -- so an interrupted restore has already put the rest
   back, with the file still on disk to try again with.
-- **The reaction's colour is written before its source**, because setting the colour is what
-  selects it: a keyboard restored to "the painted colours" would otherwise come back set to
-  one colour.
+- **A setting the definition no longer declares is left out**, on a restore as on a backup.
+  A file from before the reaction lost its choice of the painted colours still carries that
+  choice, and the firmware it goes back to has nowhere to put it.
 - **A file carries the matrix and the layer count it came from**, and a restore refuses one
   that does not match. A keymap buffer written at the wrong shape is not a wrong keymap, it is
   a scrambled one.
@@ -708,20 +708,19 @@ The reaction length comes from the one speed control, between 150 ms and 1.5 s. 
 mapping, which is `65535 / (speed + 1)` ms and reaches 65 seconds at the slow end: a fade
 that outlasts the typing is a keyboard that is simply on.
 
-**What colour a key reacts in is a choice, and the painted keyboard is the default.** Reading
-the painted colours is the richer answer -- a keyboard somebody has painted reacts in their
-own colours, and nothing new had to be stored for it -- but it is not an answer somebody who
-has painted nothing can change, and a reaction nobody can recolour is a feature with a
-decision missing. So `Lighting -> Backlight` carries the source and one colour of the
-reaction's own, under the effect that uses them, and picking that colour selects it. The
-painted *brightness* is read under either, because it is the only way a single key is turned
-off and a key somebody switched off has no business lighting up.
+**A key reacts in the reaction's own colour, and in nothing of Per Key's.** It used to take
+the painted colours by default, with its own colour as the alternative, and it read the
+painted brightness under either. That made a reactive effect an overlay of Per Key, which is
+an effect of its own. The lights that do not react -- the bars, the logo and the buttons above
+the keys while they are left out -- are lit steadily in the same colour. The byte that held
+the choice is still stored, unread, so nothing after it moved.
 
-They sit beside the effect because "the colour of whatever effect is running" is one
+The colour sits beside the effect because "the colour of whatever effect is running" is one
 question and a reader looks for it in one place. A group of their own was the first answer and
 the wrong one: a section somebody has to find is a feature that does not exist, and the
 Backlight group is where a colour control has always been. There is still never more than one
-visible -- `Color` shows for the plain colour alone, and these two for the effects that react.
+visible -- `Color` shows for the plain colour alone, and the reaction's for the effects that
+react.
 
 Which is not to say it is the *same* colour. One knob reaching across effects is the fault
 this keyboard has already had, and the reaction's colour is stored separately for it.

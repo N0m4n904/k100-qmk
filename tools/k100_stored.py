@@ -64,7 +64,7 @@ DEFINITION = Path(__file__).parent.parent / "via" / "k100-iso-de.json"
 #: Each is one byte wide unless it is a colour. A name the definition does not declare is left
 #: out rather than guessed at, so a backup taken against an older definition is still a
 #: backup of what that firmware had.
-SETTINGS = ("reaction_source", "reaction_colour", "buttons_react", "lights_react",
+SETTINGS = ("reaction_colour", "buttons_react", "lights_react",
             "sleep_after", "breathing_colour", "starlight_colour", "raindrops_colour")
 
 
@@ -290,14 +290,12 @@ def read_settings(node: Path) -> dict[str, list[int]]:
 
 
 def write_settings(node: Path, settings: dict[str, list[int]]) -> None:
-    """Puts them back, the colour first.
+    """Puts them back.
 
-    Order matters by one step: setting the colour is what selects it as the source, so the
-    source has to be written afterwards or a keyboard restored to "the painted colours" would
-    come back set to one colour. See k100_reaction_colour_set() in lighting_store.c.
+    One the definition no longer declares is left out: the firmware it describes has no such
+    setting any more, which is how the reaction's old choice between the painted colours and
+    its own comes back from a backup taken before that choice was removed.
     """
-    for name in sorted(settings, key=lambda name: name != "reaction_colour"):
-        where = menu_value(f"id_k100_{name}")
-        if where is None:
-            raise Refused(f"this definition declares no id_k100_{name}")
-        ask(node, bytes([CUSTOM_SET_VALUE, *where, *settings[name]]))
+    for name, value in settings.items():
+        if (where := menu_value(f"id_k100_{name}")) is not None:
+            ask(node, bytes([CUSTOM_SET_VALUE, *where, *value]))

@@ -1267,26 +1267,6 @@ def only_for(effects: list[int]) -> dict:
     return {"showIf": " || ".join(f"{{{EFFECT_VALUE}}} == {number}" for number in effects)}
 
 
-def also_when(shown: dict, condition: str) -> dict:
-    """A `showIf` that needs both: whatever already restricted a control, and one thing more.
-
-    The first is bracketed because it is a chain of `||` and this is an `&&`. VIA's evaluator
-    reads brackets as sub-expressions, so the result does not depend on which of the two binds
-    tighter -- and neither does a reader of it.
-    """
-    restricted = shown.get("showIf")
-    if restricted is None:
-        return {"showIf": condition}
-    return {"showIf": f"({restricted}) && {condition}"}
-
-
-# What `Reacts in` offers and the number each sends, from `enum k100_reaction_source` in
-# lighting_store.c. The chosen one is named because the colour beside it is shown only for
-# that answer, and the number would otherwise be written down twice.
-REACTION_SOURCES = [("The painted colours", 0), ("One colour", 1)]
-REACTION_CHOSEN = 1
-
-
 # How long the keyboard may be left alone before the lighting rests, as the number of minutes
 # each entry sends. Zero is never and is the default, because a keyboard that goes dark on its
 # own without being asked to looks broken.
@@ -1311,7 +1291,7 @@ PAINT_VALUES = [("Full", 255), ("Bright", 192), ("Half", 128), ("Dim", 64), ("Of
 def lighting_menu(per_key_value: int, paint_value: int,
                   zones: list[tuple[str, str, int, int]], zone_first: int,
                   locks: list[tuple[str, str, int]], lock_first: int,
-                  reaction_source: int, reaction_colour: int, buttons_react: int,
+                  reaction_colour: int, buttons_react: int,
                   lights_react: int, sleep_after: int, effect_colour_first: int) -> dict:
     """VIA's lighting controls, declared here rather than taken from its built-in set.
 
@@ -1359,17 +1339,12 @@ def lighting_menu(per_key_value: int, paint_value: int,
     whatever effect is running" is one question, and a reader looks for it in one place. It
     had a group of its own first, which is a section somebody has to find, and a section
     nobody finds is a feature that does not exist. There is still never more than one colour
-    control visible: `Color` is the plain colour's and shows for that effect alone, and these
-    two show for the effects that react.
+    control visible: `Color` is the plain colour's and shows for that effect alone, and the
+    reaction's shows for the effects that react.
 
-    They are a choice because the first answer was not one. The reactive effects read the
-    painted colours, which is the richer answer -- a painted keyboard reacts in its own
-    colours -- and it leaves somebody who has painted nothing with white flashes and no way
-    to change them. So the painted keyboard is one of two sources, with a colour of the
-    reaction's own beside it, and picking that colour selects it: a control whose use shows
-    nothing is worse than one that does slightly more than it says. The colour itself shows
-    only for the answer that uses it, because a control that is visible under a setting it has
-    no effect on is a question with no answer.
+    The reaction lights in that colour and in nothing else. It used to take the painted
+    colours by default, with this as the alternative, which made a reactive effect an overlay
+    of Per Key -- an effect of its own -- rather than an effect.
 
     The effects with a colour of their own each get one right below `Color`, shown for that
     effect alone, so the one colour control in sight is always the running effect's.
@@ -1405,13 +1380,8 @@ def lighting_menu(per_key_value: int, paint_value: int,
                    "content": [f"{K100_VALUE}{short}_colour", K100_CHANNEL,
                                effect_colour_first + at]}
                   for at, (number, short, animation) in enumerate(own_colour_effects())),
-                {"label": "Reacts in", "type": "dropdown",
-                 "options": [[label, value] for label, value in REACTION_SOURCES],
+                {"label": "Reaction Color", "type": "color",
                  **only_for(effect_numbers("reacts")),
-                 "content": [f"{K100_VALUE}reaction_source", K100_CHANNEL, reaction_source]},
-                {"label": "Reaction color", "type": "color",
-                 **also_when(only_for(effect_numbers("reacts")),
-                             f"{{{K100_VALUE}reaction_source}} == {REACTION_CHOSEN}"),
                  "content": [f"{K100_VALUE}reaction_colour", K100_CHANNEL, reaction_colour]},
                 {"label": "Top buttons react", "type": "toggle",
                  **only_for(effect_numbers("reacts")),
@@ -1896,7 +1866,6 @@ def build_via_json(drawn: list[ViaKey], keycodes: list[dict], values: dict[str, 
                                 values["K100_VIA_PAINT_VALUE"],
                                 zones, values["K100_VIA_ZONE_FIRST"],
                                 locks, values["K100_VIA_LOCK_FIRST"],
-                                values["K100_VIA_REACTION_SOURCE"],
                                 values["K100_VIA_REACTION_COLOUR"],
                                 values["K100_VIA_BUTTONS_REACT"],
                                 values["K100_VIA_LIGHTS_REACT"],
@@ -1978,7 +1947,7 @@ def main() -> int:
                "K100_VIA_LED_PROBE", "K100_VIA_LED_INDEX",
                "K100_VIA_PAINT_VALUE", "K100_VIA_ZONE_FIRST",
                "K100_VIA_LOCK_FIRST", "K100_VIA_LIGHTING_RATE",
-               "K100_VIA_REACTION_SOURCE", "K100_VIA_REACTION_COLOUR",
+               "K100_VIA_REACTION_COLOUR",
                "K100_VIA_BUTTONS_REACT", "K100_VIA_LIGHTS_REACT",
                "K100_VIA_SLEEP_AFTER", "K100_VIA_NKRO",
                "K100_VIA_LAST_CRASH", "K100_VIA_LAST_USB_EVENT",

@@ -3,20 +3,15 @@
 
 /*
  * **The two reactive ones** light a key because it was pressed, and what they
- * decide is how bright it is and when -- not what colour it is. The colour comes
- * from the reaction's own setting: the painted table by default, so that a
- * keyboard somebody has painted reacts in their own colours, or one colour
- * chosen for the reaction. Either way it is not the colour the plain-colour
- * effect uses, which is the mistake this keyboard already made once: one knob
- * reaching across three effects. See lighting_store.c for both.
+ * decide is how bright it is and when -- not what colour it is. The colour is
+ * the reaction's own, chosen in VIA beside these effects: not Solid Color's,
+ * and not the painted ones, which are Per Key's. See lighting_store.c.
  *
- * Both leave the bars and the logo showing their painted colour, which is the
- * only honest answer: no key press ever lands on them, so there is nothing for
- * them to react to. Someone who wants them dark under a reactive effect has the
- * control for it already -- each zone's own brightness, `Off` included. The ring
- * around the wheel is the exception, and only because it is not really a
- * separate thing: it answers to the button in the middle of it, two layout units
- * away, and reacts exactly when that button does.
+ * Both leave the bars and the logo lit, steadily, in that colour: no key press
+ * ever lands on them, so there is nothing for them to react to. The ring around
+ * the wheel is the exception, and only because it is not really a separate
+ * thing: it answers to the button in the middle of it, two layout units away,
+ * and reacts exactly when that button does.
  */
 
 /*
@@ -169,7 +164,7 @@ static uint8_t k100_fade_level(uint8_t led, const uint16_t *front) {
  *          the keyboard reaches them, and a fade happens on the key that was
  *          pressed, which none of them is. `reaches_lights` is that difference
  *          between the two effects, and the setting beside it is for somebody who
- *          would rather the bars stayed as their own menu set them.
+ *          would rather the bars stayed steadily lit.
  *
  *          Nor do the four buttons above the keys react unless somebody asked for
  *          it. They *are* keys -- they switch a profile, step the lighting, lock
@@ -209,15 +204,13 @@ static uint8_t k100_splash_level(uint8_t led, const uint16_t *front) {
 }
 
 /**
- * @brief   Paints the painted keyboard, with the keys as bright as a reaction says.
+ * @brief   Lights the keyboard in the reaction's colour, with what reacts as bright as the wave.
  *
- * @details What reacts takes the colour the reaction is set to -- its painted
- *          one unless somebody has chosen otherwise -- and takes its brightness
- *          from the wave. Everything else is simply lit as painted: the bars, the
- *          ring and the logo, which were never pressed, and the buttons above the
- *          keys, which were but are not watched while typing. See k100_reacts()
- *          for which is which and lighting_store.c for both settings; the effect
- *          itself has no opinion about either, and that is the point of the split.
+ * @details Everything else is simply lit in that colour: the bars and the logo,
+ *          which were never pressed, and the buttons above the keys, which were
+ *          but are not watched while typing. See k100_reacts() for which is which
+ *          and lighting_store.c for the settings; the effect itself has no opinion
+ *          about either, and that is the point of the split.
  */
 static bool k100_run_reactive(effect_params_t *params, bool reaches_lights,
                               uint8_t (*level)(uint8_t led, const uint16_t *front)) {
@@ -226,16 +219,15 @@ static bool k100_run_reactive(effect_params_t *params, bool reaches_lights,
     uint16_t front[LED_HITS_TO_REMEMBER];
     k100_wave_fronts(front, k100_react_ms());
 
+    const hsv_t colour = k100_light(k100_reaction_colour());
+
     for (uint8_t i = led_min; i < led_max; i++) {
         RGB_MATRIX_TEST_LED_FLAGS();
 
-        hsv_t hsv;
+        hsv_t hsv = colour;
 
         if (k100_reacts(i, reaches_lights)) {
-            hsv   = k100_light(k100_reaction_colour(i));
             hsv.v = scale8(hsv.v, level(i, front));
-        } else {
-            hsv = k100_light(k100_per_key_colour(i));
         }
 
         const rgb_t rgb = rgb_matrix_hsv_to_rgb(hsv);

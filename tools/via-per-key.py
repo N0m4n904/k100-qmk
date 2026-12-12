@@ -85,32 +85,17 @@ def zone_value(family: str, what: str = "") -> tuple[int, int]:
     return found
 
 
-#: What the reaction's source byte means, from `enum k100_reaction_source` in
-#: lighting_store.c.
-REACTION_PAINTED = 0
-REACTION_CHOSEN = 1
-
-
 def reaction(node: Path, wanted: str, buttons: str | None) -> int:
-    """Reads or sets how the reactive effects behave.
-
-    The colour is one option for both of its halves, because the firmware treats them as one:
-    picking a colour is what selects it, so `--reaction 10,255` says everything and
-    `--reaction painted` is the way back. Whether the buttons above the keys react is its own,
-    because it is its own question.
+    """Reads or sets how the reactive effects behave: their colour, and whether the buttons
+    above the keys react, which is its own question.
     """
-    source = menu_value("id_k100_reaction_source")
     chosen = menu_value("id_k100_reaction_colour")
     react = menu_value("id_k100_buttons_react")
-    if source is None or chosen is None or react is None:
+    if chosen is None or react is None:
         raise SystemExit(f"{DEFINITION} declares no reaction settings; regenerate it with "
                          f"tools/generate-qmk-layout.py")
 
-    if wanted == "painted":
-        if exchange(node, bytes([CUSTOM_SET_VALUE, *source, REACTION_PAINTED])) is None:
-            print("the reaction's source was not set", file=sys.stderr)
-            return 1
-    elif wanted:
+    if wanted:
         hue, sat = colour(wanted)
         if exchange(node, bytes([CUSTOM_SET_VALUE, *chosen, hue, sat])) is None:
             print("the reaction's colour was not set", file=sys.stderr)
@@ -122,17 +107,13 @@ def reaction(node: Path, wanted: str, buttons: str | None) -> int:
             print("the buttons' setting was not set", file=sys.stderr)
             return 1
 
-    source_reply = exchange(node, bytes([CUSTOM_GET_VALUE, *source]))
     colour_reply = exchange(node, bytes([CUSTOM_GET_VALUE, *chosen]))
     react_reply = exchange(node, bytes([CUSTOM_GET_VALUE, *react]))
-    if source_reply is None or colour_reply is None or react_reply is None:
+    if colour_reply is None or react_reply is None:
         print("the reaction was not read", file=sys.stderr)
         return 1
 
-    if source_reply[3] == REACTION_PAINTED:
-        print("reaction the painted colours")
-    else:
-        print(f"reaction one colour, hue {colour_reply[3]}, saturation {colour_reply[4]}")
+    print(f"reaction hue {colour_reply[3]}, saturation {colour_reply[4]}")
 
     print(f"buttons  the four above the keys "
           f"{'react' if react_reply[3] else 'stay lit'}")
@@ -160,9 +141,8 @@ def main() -> int:
     parser.add_argument("--all", type=int, metavar="N", nargs="?", const=LEDS,
                         help="read the first N LEDs and report the ones that carry a "
                              "colour, which is what a stored picture looks like from here")
-    parser.add_argument("--reaction", nargs="?", const="", metavar="painted|HUE,SAT",
-                        help="what the reactive effects light a key in: the painted colours, "
-                             "or one colour, which picking selects. Reads it when given "
+    parser.add_argument("--reaction", nargs="?", const="", metavar="HUE,SAT",
+                        help="the colour the reactive effects light in. Reads it when given "
                              "nothing")
     parser.add_argument("--top-buttons", choices=("react", "lit"), dest="top_buttons",
                         help="whether the four buttons above the keys react to typing, or "

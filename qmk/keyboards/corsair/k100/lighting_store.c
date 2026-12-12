@@ -98,21 +98,16 @@ static k100_colour_t locks[K100_LOCK_COUNT];
 #define K100_LOCKS_OFFSET (K100_PER_KEY_LEDS * sizeof(k100_colour_t))
 
 /*
- * What the reactive effects light a key in.
+ * What the reactive effects light in.
  *
- * Two things, and both belong here because both are colours somebody chose: where the
- * reaction takes its colour from, and the one colour it takes when that is not the painted
- * one.
- *
- * The painted keyboard is the default source and is the richer answer -- somebody who has
- * painted their keyboard sees it react in their own colours, and nothing new had to be stored
- * to make that true. It is not an answer somebody who has painted nothing can *change*,
- * though, and a reaction nobody can recolour is a feature with a decision missing.
+ * A colour of the reaction's own, and nothing of Per Key's: the painted colours and the
+ * painted brightness belong to that effect, and a reaction that read them would be two
+ * effects answering to one control. It used to take the painted colours by default, with
+ * this colour as the alternative; the byte that chose between them is still here, unread,
+ * because removing it would move everything stored after it.
  *
  * A hue and a saturation, and no brightness. Deciding the brightness is what a reaction *is*,
- * so one stored here would be a second control fighting the first. The painted entry's own
- * brightness is still read even so, because it is the only way a single key is turned off,
- * and a key somebody switched off has no business lighting up under a different effect.
+ * so one stored here would be a second control fighting the first.
  *
  * And two more bytes, for what else takes part. The four buttons above the keys are keys, so
  * a reaction had them flashing with the typing, which is not what a strip of mode buttons
@@ -124,13 +119,8 @@ static k100_colour_t locks[K100_LOCK_COUNT];
  * thing to need a few bytes would not cost anybody their keymap. Two are left, and the next
  * reshape should take the chance to leave rather more. See config.h.
  */
-enum k100_reaction_source {
-    K100_REACTION_PAINTED,
-    K100_REACTION_CHOSEN,
-};
-
 typedef struct {
-    uint8_t source;
+    uint8_t retired_source;
     uint8_t hue;
     uint8_t sat;
     uint8_t buttons;
@@ -140,7 +130,7 @@ typedef struct {
 _Static_assert(sizeof(k100_reaction_t) == 5,
                "the reaction is stored by its offset in the region, so it may not be padded");
 
-/** Painted, white, and the buttons and the bars staying lit -- which is what an erased region
+/** White, and the buttons and the bars staying lit -- which is what an erased region
     already reads as, so a keyboard that has never been told any of this behaves exactly as
     one that was told the defaults. */
 static k100_reaction_t reaction;
@@ -256,7 +246,7 @@ static void forget(void) {
         store_lock(lock);
     }
 
-    reaction = (k100_reaction_t){.source = K100_REACTION_PAINTED, .hue = 0, .sat = 0,
+    reaction = (k100_reaction_t){.retired_source = 0, .hue = 0, .sat = 0,
                                  .buttons = false, .lights = false};
     store_reaction();
 
@@ -505,25 +495,8 @@ void k100_lock_value_set(uint8_t lock, uint8_t *value_data) {
     store_lock(lock);
 }
 
-k100_colour_t k100_reaction_colour(uint8_t led) {
-    const k100_colour_t painted = k100_per_key_colour(led);
-
-    if (reaction.source == K100_REACTION_PAINTED) {
-        return painted;
-    }
-
-    // The painted brightness and not the painted colour: a key turned off stays off.
-    return (k100_colour_t){.hue = reaction.hue, .sat = reaction.sat, .val = painted.val};
-}
-
-void k100_reaction_source_get(uint8_t *value_data) {
-    value_data[0] = reaction.source;
-}
-
-void k100_reaction_source_set(uint8_t *value_data) {
-    reaction.source = value_data[0] == K100_REACTION_PAINTED ? K100_REACTION_PAINTED
-                                                             : K100_REACTION_CHOSEN;
-    store_reaction();
+k100_colour_t k100_reaction_colour(void) {
+    return (k100_colour_t){.hue = reaction.hue, .sat = reaction.sat, .val = UINT8_MAX};
 }
 
 void k100_reaction_colour_get(uint8_t *value_data) {
@@ -534,14 +507,6 @@ void k100_reaction_colour_get(uint8_t *value_data) {
 void k100_reaction_colour_set(uint8_t *value_data) {
     reaction.hue = value_data[0];
     reaction.sat = value_data[1];
-
-    /*
-     * And picking a colour is how the reaction comes to use one, which is the same courtesy
-     * the zones get: a control whose use shows nothing is worse than one that does a little
-     * more than it says. Going back to the painted keyboard is the choice beside it, which is
-     * where somebody looks for it.
-     */
-    reaction.source = K100_REACTION_CHOSEN;
     store_reaction();
 }
 

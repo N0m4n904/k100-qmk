@@ -89,9 +89,10 @@ enum k100_via_value {
      * in step about by hand. See lighting_rate.c for what the two numbers are.
      */
     K100_VIA_LIGHTING_RATE = 22,
-    /** Whether a reactive effect lights a key in what it is painted or in one chosen colour. */
-    K100_VIA_REACTION_SOURCE = 23,
-    /** That one colour, for when it is the one chosen. */
+    /**
+     * The colour the reactive effects light in. The value before it chose between this and
+     * the painted colours, and is not used again.
+     */
     K100_VIA_REACTION_COLOUR = 24,
     /** Whether the four buttons above the keys react to typing, or just stay lit. */
     K100_VIA_BUTTONS_REACT = 25,
@@ -232,14 +233,13 @@ void k100_lock_value_set(uint8_t lock, uint8_t *value_data);
 k100_colour_t k100_lock_colour(uint8_t lock);
 
 /**
- * @brief   What a key lights up in when it is pressed under a reactive effect.
+ * @brief   What the reactive effects light in, at full brightness.
  *
- * @details Either what the key painter put on it -- which is the default, and makes a painted
- *          keyboard react in its own colours -- or the one colour chosen for the reaction.
- *          Its brightness is the painted one either way, because that is how a single key is
- *          turned off and a key that is off should stay off. See lighting_store.c.
+ * @details The reaction's own colour, chosen in VIA beside those effects. Nothing of Per Key's
+ *          -- neither its colours nor its brightness -- because that is an effect of its own.
+ *          See lighting_store.c.
  */
-k100_colour_t k100_reaction_colour(uint8_t led);
+k100_colour_t k100_reaction_colour(void);
 
 /**
  * @brief   What an effect with a colour of its own lights in, at full brightness.
@@ -253,8 +253,6 @@ k100_colour_t k100_effect_colour(uint8_t effect);
 void k100_effect_colour_get(uint8_t effect, uint8_t *value_data);
 void k100_effect_colour_set(uint8_t effect, uint8_t *value_data);
 
-void k100_reaction_source_get(uint8_t *value_data);
-void k100_reaction_source_set(uint8_t *value_data);
 void k100_reaction_colour_get(uint8_t *value_data);
 void k100_reaction_colour_set(uint8_t *value_data);
 

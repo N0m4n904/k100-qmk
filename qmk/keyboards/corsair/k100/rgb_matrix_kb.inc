@@ -16,9 +16,8 @@
  * rather than QMK's: a rainbow that keeps the saturation the plain colour is set
  * to is a white rainbow on a keyboard set to white, and the same holds for
  * every effect QMK draws over that colour. The painted colours are Per Key's in
- * the same way: an effect that moves a colour has one of its own, and only the
- * reaction takes the painted ones, when it is set to. What each of these paints
- * is in its group.
+ * the same way: every other effect that lights in a colour has one of its own.
+ * What each of these paints is in its group.
  *
  * New effects are appended rather than inserted, because the numbers VIA sends
  * are the order these are declared in, and appending is the one change that

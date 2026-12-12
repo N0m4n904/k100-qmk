@@ -222,9 +222,6 @@ void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
                 case K100_VIA_LIGHTING_RATE:
                     k100_lighting_rate_get(value_data);
                     return;
-                case K100_VIA_REACTION_SOURCE:
-                    k100_reaction_source_get(value_data);
-                    return;
                 case K100_VIA_REACTION_COLOUR:
                     k100_reaction_colour_get(value_data);
                     return;
@@ -273,9 +270,6 @@ void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
                     return;
                 case K100_VIA_PAINT_VALUE:
                     k100_paint_value_set(value_data);
-                    return;
-                case K100_VIA_REACTION_SOURCE:
-                    k100_reaction_source_set(value_data);
                     return;
                 case K100_VIA_REACTION_COLOUR:
                     k100_reaction_colour_set(value_data);

@@ -62,9 +62,15 @@ def holds(part: str, saved, now) -> bool:
     EEPROM has left, so growing the stored lighting shrinks it -- and 269 bytes of nothing and
     237 bytes of nothing hold the same macros. What is compared is the content; the length is
     the keyboard's business.
+
+    The settings are compared where both have them. One only the file has was retired from the
+    firmware and was not written, and one only the keyboard has is newer than the file and was
+    not touched.
     """
     if part == "macros":
         return macro_content(bytes.fromhex(now)) == macro_content(bytes.fromhex(saved))
+    if part == "settings":
+        return all(now[name] == value for name, value in saved.items() if name in now)
     return now == saved
 
 
