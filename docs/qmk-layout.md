@@ -961,7 +961,7 @@ Measured on the keyboard with the ring full:
 | Rainbow Out-In | 28 fps | 225 Hz |
 | Rainbow Gradient | 28 fps | 231 Hz |
 | Jellybean Raindrops | 29 fps | 231 Hz |
-| Digital Rain | 28 fps | 230 Hz |
+| Digital Rain | 28 fps | 228 Hz |
 | Typing Heatmap | 28 fps | 230 Hz |
 
 Breathing, Starlight and Raindrops read no presses, so they were measured with the ring empty.
@@ -969,8 +969,9 @@ They cost no more than Per Key, which reads a stored colour per LED where they r
 the whole frame.
 The four rainbows that follow where a light sits read no presses either. Spiral is the
 dearest of them, at about 3% of the loop: a square root and an arctangent per LED.
-Jellybean Raindrops and Digital Rain read no presses and cost nothing measurable: the rain
-walks its table once per fall, not once per frame.
+Jellybean Raindrops and Digital Rain read no presses and cost about what Per Key does: the
+rain moves its drops and works out how much of one is on each light once per tick of its
+clock, and the frame only reads that back.
 Typing Heatmap was measured with no keys pressed: its frame only cools and draws, and a press
 warms the lights once, in the key handler, rather than in every frame.
 
