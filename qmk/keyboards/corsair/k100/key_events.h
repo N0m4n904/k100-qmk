@@ -13,5 +13,8 @@
 /** @brief What the lighting keys do. See lighting_keys.c. */
 bool k100_lighting_key(uint16_t keycode, keyrecord_t *record);
 
+/** @brief Every press warming the Typing Heatmap while it runs; never consumes one. See effects/heatmap.inc. */
+bool k100_heatmap_key(uint16_t keycode, keyrecord_t *record);
+
 /** @brief What the matrix test key does, and every press keeping an open test open. See matrix_test.c. */
 bool k100_matrix_test_key(uint16_t keycode, keyrecord_t *record);

@@ -512,6 +512,10 @@
                 [
                   "Digital Rain",
                   16
+                ],
+                [
+                  "Typing Heatmap",
+                  17
                 ]
               ],
               "content": [
@@ -527,7 +531,7 @@
                 0,
                 255
               ],
-              "showIf": "{id_qmk_rgb_matrix_effect} == 2 || {id_qmk_rgb_matrix_effect} == 3 || {id_qmk_rgb_matrix_effect} == 6 || {id_qmk_rgb_matrix_effect} == 7 || {id_qmk_rgb_matrix_effect} == 8 || {id_qmk_rgb_matrix_effect} == 9 || {id_qmk_rgb_matrix_effect} == 10 || {id_qmk_rgb_matrix_effect} == 11 || {id_qmk_rgb_matrix_effect} == 12 || {id_qmk_rgb_matrix_effect} == 13 || {id_qmk_rgb_matrix_effect} == 15 || {id_qmk_rgb_matrix_effect} == 16",
+              "showIf": "{id_qmk_rgb_matrix_effect} == 2 || {id_qmk_rgb_matrix_effect} == 3 || {id_qmk_rgb_matrix_effect} == 6 || {id_qmk_rgb_matrix_effect} == 7 || {id_qmk_rgb_matrix_effect} == 8 || {id_qmk_rgb_matrix_effect} == 9 || {id_qmk_rgb_matrix_effect} == 10 || {id_qmk_rgb_matrix_effect} == 11 || {id_qmk_rgb_matrix_effect} == 12 || {id_qmk_rgb_matrix_effect} == 13 || {id_qmk_rgb_matrix_effect} == 15 || {id_qmk_rgb_matrix_effect} == 16 || {id_qmk_rgb_matrix_effect} == 17",
               "content": [
                 "id_qmk_rgb_matrix_effect_speed",
                 3,

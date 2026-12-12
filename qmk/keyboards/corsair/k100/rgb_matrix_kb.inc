@@ -10,6 +10,7 @@
  *   chosen_colour.inc      a colour chosen for each effect, moving
  *   built_in_colours.inc   colours that are part of the effect
  *   reactive.inc           keys lit because they were pressed
+ *   heatmap.inc            keys warmed by how often they were pressed
  *
  * **One colour knob, for one effect.** The plain colour VIA offers belongs to
  * Solid Color, the effect that *is* a colour, and no effect here reads it.
@@ -45,6 +46,7 @@ RGB_MATRIX_EFFECT(K100_OUT_IN)
 RGB_MATRIX_EFFECT(K100_GRADIENT)
 RGB_MATRIX_EFFECT(K100_JELLYBEAN_RAINDROPS)
 RGB_MATRIX_EFFECT(K100_DIGITAL_RAIN)
+RGB_MATRIX_EFFECT(K100_TYPING_HEATMAP)
 
 #ifdef RGB_MATRIX_CUSTOM_EFFECT_IMPLS
 
@@ -60,6 +62,8 @@ RGB_MATRIX_EFFECT(K100_DIGITAL_RAIN)
 #include "effect_colours.h"
 #include "follower_leds.h"
 #include "rain_columns.h"
+#include "layout_scale.h"
+#include "key_events.h"
 
 /*
  * The numbers the VIA menu's entries send.
@@ -101,6 +105,8 @@ _Static_assert(RGB_MATRIX_CUSTOM_K100_JELLYBEAN_RAINDROPS == 15,
                "the VIA definition sends 15 for Jellybean Raindrops; regenerate it with tools/generate-qmk-layout.py");
 _Static_assert(RGB_MATRIX_CUSTOM_K100_DIGITAL_RAIN == 16,
                "the VIA definition sends 16 for Digital Rain; regenerate it with tools/generate-qmk-layout.py");
+_Static_assert(RGB_MATRIX_CUSTOM_K100_TYPING_HEATMAP == 17,
+               "the VIA definition sends 17 for Typing Heatmap; regenerate it with tools/generate-qmk-layout.py");
 
 #include "effects/rainbows.inc"
 #include "effects/off.inc"
@@ -108,6 +114,8 @@ _Static_assert(RGB_MATRIX_CUSTOM_K100_DIGITAL_RAIN == 16,
 #include "effects/scatter.inc"
 #include "effects/chosen_colour.inc"
 #include "effects/built_in_colours.inc"
+#include "effects/followers.inc"
 #include "effects/reactive.inc"
+#include "effects/heatmap.inc"
 
 #endif // RGB_MATRIX_CUSTOM_EFFECT_IMPLS

@@ -93,30 +93,6 @@ static void k100_wave_fronts(uint16_t *front, uint16_t react_ms) {
     }
 }
 
-/**
- * @brief   Which key light an LED answers to: its own, or the one it follows.
- *
- * @details The ring around the iCUE wheel is the reason this exists. Its eight
- *          lights are not keys, so nothing is ever pressed on them and a
- *          reaction would have nothing to give them -- while the button in the
- *          middle of them is a key, two layout units away. A wheel whose centre
- *          lights up inside a circle that stays at full brightness is a wheel
- *          that is not reacting, so the ring answers to that button. Everything
- *          else answers to itself, which is most of the keyboard and costs one
- *          comparison. See follower_leds.h.
- */
-static uint8_t k100_answers_to(uint8_t led) {
-    for (uint8_t at = 0; at < K100_FOLLOWER_COUNT; at++) {
-        const k100_follower_t run = k100_followers[at];
-
-        if (led >= run.first && led < run.first + run.count) {
-            return run.follows;
-        }
-    }
-
-    return led;
-}
-
 /** How far an LED is from a remembered press, in the layout's own units. */
 static uint8_t k100_away(uint8_t led, uint8_t hit) {
     const int16_t dx = (int16_t)g_led_config.point[led].x - g_last_hit_tracker.x[hit];

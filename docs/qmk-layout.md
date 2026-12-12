@@ -22,6 +22,7 @@ Outputs:
 | `qmk/keyboards/corsair/k100/button_leds.h` | the lights under the four buttons above the keys |
 | `qmk/keyboards/corsair/k100/follower_leds.h` | lights that are not keys but light with one |
 | `qmk/keyboards/corsair/k100/rain_columns.h` | for each light, the light Digital Rain falls to next |
+| `qmk/keyboards/corsair/k100/layout_scale.h` | one key across and down in the lighting layout's units |
 | `via/k100-iso-de.json` | VIA v3 definition: layout, the labels for the keycodes this keyboard adds, and the lighting menu |
 
 A fresh run leaves the working tree unchanged, which is the point of generating them and is
@@ -368,6 +369,16 @@ under it instead, which the generator works out from the measured key centres in
 `tools/k100_rain_paths.py`: the nearest light more than half a key lower and within half a
 key across. Drops begin on the lights nothing falls onto -- the top bar, the wheel ring, the
 tops of the side bars and the few keys with nothing above them.
+
+### How the heatmap warms
+
+`K100_TYPING_HEATMAP` in `effects/heatmap.inc` keeps a heat per light. `key_events.c` hands
+it every press, and it warms only while it is the running effect, so choosing it starts a
+cold keyboard. A press adds an eighth of full heat to the key and up to half that to the
+lights within two keys, measured from the key each light answers to. Distances are in key
+widths: the layout is stretched to 224 by 64, so a key is not as tall there as it is wide,
+and `layout_scale.h` carries both sizes. The speed sets how long a key takes to cool from
+fully hot to dark, 60 seconds at the slow end and 3 at the fast end.
 
 ### Why "Off" is effect 4 and not zero
 
@@ -951,6 +962,7 @@ Measured on the keyboard with the ring full:
 | Rainbow Gradient | 28 fps | 231 Hz |
 | Jellybean Raindrops | 29 fps | 231 Hz |
 | Digital Rain | 28 fps | 230 Hz |
+| Typing Heatmap | 28 fps | 230 Hz |
 
 Breathing, Starlight and Raindrops read no presses, so they were measured with the ring empty.
 They cost no more than Per Key, which reads a stored colour per LED where they read one for
@@ -959,6 +971,8 @@ The four rainbows that follow where a light sits read no presses either. Spiral 
 dearest of them, at about 3% of the loop: a square root and an arctangent per LED.
 Jellybean Raindrops and Digital Rain read no presses and cost nothing measurable: the rain
 walks its table once per fall, not once per frame.
+Typing Heatmap was measured with no keys pressed: its frame only cools and draws, and a press
+warms the lights once, in the key handler, rather than in every frame.
 
 The splash costs about 12% of the loop, which is the `sqrt16` per LED per remembered press,
 and it is the dearest thing this firmware draws. Both numbers fall together, which is what

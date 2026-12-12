@@ -14,6 +14,7 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
     return k100_matrix_test_key(keycode, record)
 #ifdef RGB_MATRIX_ENABLE
            && k100_lighting_key(keycode, record)
+           && k100_heatmap_key(keycode, record)
 #endif
            && process_record_user(keycode, record);
 }
