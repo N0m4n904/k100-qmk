@@ -25,7 +25,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from k100_via import CUSTOM_GET_VALUE, CUSTOM_SET_VALUE, exchange
+from k100_via import CUSTOM_GET_VALUE, CUSTOM_SET_VALUE, UNHANDLED, exchange
 
 #: What one report can carry of a buffer, which VIA's protocol fixes: the command, the two
 #: offset bytes and the length take four of the 32.
@@ -98,13 +98,30 @@ def ask(node: Path, request: bytes) -> bytes:
     answer behind for the rest of the session the moment anything is dropped -- which is a
     fault this keyboard has actually had; see docs/usb-bringup.md.
     """
-    reply = exchange(node, request)
+    return echoed(request, exchange(node, request))
+
+
+def echoed(request: bytes, reply: bytes | None) -> bytes:
+    """The reply, if it is the answer to this request."""
     if reply is None:
         raise Refused(f"the keyboard did not answer {request[0]:#04x}")
     if reply[: len(request)] != request:
         raise Refused(f"the keyboard answered {request[0]:#04x} with "
                       f"{reply[:len(request)].hex(' ')}")
     return reply
+
+
+def ask_if_known(node: Path, request: bytes) -> bytes | None:
+    """Like ask(), but nothing when the firmware says it has no such value.
+
+    A firmware older than the definition answers a value it does not have with
+    `id_unhandled`, and a backup taken before an update is taken from exactly such a firmware.
+    Anything else that is not an echo is still a failure.
+    """
+    reply = exchange(node, request)
+    if reply is not None and reply[0] == UNHANDLED:
+        return None
+    return echoed(request, reply)
 
 
 def reported_text(node: Path, name: str) -> str | None:
@@ -251,6 +268,9 @@ def write_colours(node: Path, stored: list[list[int]], paint_value: tuple[int, i
 def read_settings(node: Path) -> dict[str, list[int]]:
     """Every setting the keyboard answers for, by the names the definition gives them.
 
+    One the definition declares and the firmware does not have is left out, as one the
+    definition does not declare is: an older firmware has nothing there to keep.
+
     A few bytes, and worth carrying for the same reason as the rest: they are choices somebody
     made, and a reshape takes them with everything else.
     """
@@ -259,7 +279,9 @@ def read_settings(node: Path) -> dict[str, list[int]]:
         where = menu_value(f"id_k100_{name}")
         if where is None:
             continue
-        reply = ask(node, bytes([CUSTOM_GET_VALUE, *where]))
+        reply = ask_if_known(node, bytes([CUSTOM_GET_VALUE, *where]))
+        if reply is None:
+            continue
         # Two bytes for the colour, one for the rest. The reply carries the whole report, so
         # the width has to come from somewhere: the colour is the one that is a colour.
         width = 2 if name.endswith("colour") else 1
