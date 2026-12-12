@@ -143,7 +143,7 @@ void k100_via_sync_value(uint8_t channel, uint8_t value);
  * @brief   Whether the key lighting has been turned off, by the profile-switch key or the VIA menu.
  *
  * @details Both select the effect that paints black, and that effect is the only record of it.
- *          See rgb_matrix_kb.inc for why off is an effect.
+ *          See effects/off.inc for why off is an effect.
  */
 bool k100_key_lighting_is_off(void);
 

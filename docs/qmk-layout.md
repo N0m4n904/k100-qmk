@@ -354,7 +354,7 @@ therefore has white rainbows. The effect runs, every LED is painted, and nothing
 looks like a rainbow; it is indistinguishable from the solid colour, and the control that
 would have put it right was hidden by the `showIf` that said rainbows read no colour.
 
-`K100_RAINBOW` and `K100_RAINBOW_SWEEP` in `rgb_matrix_kb.inc` take the hue the same way and
+`K100_RAINBOW` and `K100_RAINBOW_SWEEP` in `effects/rainbows.inc` take the hue the same way and
 paint it fully saturated. The colour then belongs to the one effect that is a colour, which
 is what the `showIf` says, and one knob no longer reaches across three effects.
 
@@ -376,10 +376,10 @@ With no effect running there is no call, and the task then stops sending frames 
 them either. Turning the key lighting off from the app would take Num Lock with it.
 
 So the menu does not offer zero. Its "Off" selects `K100_LIGHTS_OFF` in
-`rgb_matrix_kb.inc`, an effect that paints black: the task keeps running, the indicator
+`effects/off.inc`, an effect that paints black: the task keeps running, the indicator
 hook keeps being called, and the keyboard goes dark with its icons still lit. QMK numbers a
 keyboard's own effects after every built-in, which makes it 4 here, and a `_Static_assert`
-in that file holds that number -- and the rainbows' 2 and 3 -- against what the generated
+in `rgb_matrix_kb.inc` holds that number -- and the rainbows' 2 and 3 -- against what the generated
 definition sends.
 
 Measured on the keyboard, reading the LED output buffer over SWD while the firmware ran:

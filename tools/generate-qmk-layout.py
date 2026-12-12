@@ -213,7 +213,7 @@ FN_OVERRIDES = {
 #
 # `speed` is what the one speed slider means to each. For the rainbows it is how fast the
 # hues move; for the reactive pair it is how long a press takes to fade and how fast a
-# splash crosses the keyboard, which is one length in rgb_matrix_kb.inc.
+# splash crosses the keyboard, which is one length in effects/reactive.inc.
 #
 # `reacts` is whether the effect lights a key because it was pressed, which is what decides
 # whether the controls for the reaction's own colour are worth showing. `travels` is whether
@@ -754,10 +754,10 @@ def build_keyboard_json(placed: list[Key], all_keys: list[Key], slots: list[Slot
             "driver": "is31fl3743b",
             # QMK's own effects that this firmware compiles, which is one of
             # the 45 it has. An animation a definition offers and nothing
-            # drives is a claim rather than a feature. The keyboard's three are
+            # drives is a claim rather than a feature. The keyboard's own are
             # not named here -- QMK takes those through rules.mk and the schema
             # knows only its own -- so this is ANIMATIONS without them; see
-            # there for what each is for, and rgb_matrix_kb.inc for the three.
+            # there for what each is for, and rgb_matrix_kb.inc for its own.
             "animations": {name: True for name, animation in ANIMATIONS.items()
                            if not animation.get("custom")},
             # White, full brightness. A stored default survives a reflash, so
@@ -1272,7 +1272,7 @@ def lighting_menu(per_key_value: int, paint_value: int,
     Zero is not offered at all, although VIA's own menu offers it as "All Off". Sending it
     does not select an effect, it disables the matrix, and QMK draws the status icons only
     while an effect is running -- so turning the key lighting off from the app would take
-    Num Lock with it. "Off" here is an effect that paints black, in rgb_matrix_kb.inc, and
+    Num Lock with it. "Off" here is an effect that paints black, in effects/off.inc, and
     the icons stay lit under it. The entries are in the order QMK numbers them, which puts
     that one last, since it is the keyboard's own.
 

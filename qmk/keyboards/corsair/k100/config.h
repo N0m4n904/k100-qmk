@@ -144,7 +144,7 @@
  * position in the layout, and its age in milliseconds -- and the code that fills
  * it exists only when this is defined. QMK defines it for a keyboard that
  * compiles one of *its* reactive effects; this keyboard compiles its own, so it
- * says so here. See rgb_matrix_kb.inc.
+ * says so here. See effects/reactive.inc.
  *
  * It costs 82 bytes of RAM -- the ring is double buffered, so that a frame being
  * rendered in slices does not see the ages move underneath it -- and a few

@@ -24,7 +24,7 @@
  * to the first one and the keyboard went white. The effect is this key's to
  * step. The colour is the application's to set, and the only effect that reads
  * one is the effect that *is* a colour -- this keyboard's rainbows paint their
- * own hues at full saturation, see rgb_matrix_kb.inc.
+ * own hues at full saturation, see effects/rainbows.inc.
  *
  * Both keys tell the application what they did, because it reads the effect
  * once and then only knows what it wrote itself; see via_ui_sync.c.
@@ -44,7 +44,7 @@
  * The one thing here that cannot be read back: once the lighting is off, the
  * mode that is showing *is* the off effect, and nothing anywhere remembers what
  * it replaced. Mode zero never appears here -- it is RGB_MATRIX_NONE, which
- * this keyboard never selects, see rgb_matrix_kb.inc -- so it is free to mean
+ * this keyboard never selects, see effects/off.inc -- so it is free to mean
  * "nothing remembered", and a press after a restart lands on the plain colour
  * instead.
  *
