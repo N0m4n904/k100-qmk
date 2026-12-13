@@ -1058,7 +1058,8 @@ which needs no command sent at all:
 | --- | --- |
 | `0.23` | Corsair's application, firmware 0.35.288 |
 | `0.0a` | Corsair's bootloader, 0.10.45 |
-| `1.13` | **this project's firmware**: `DEVICE_VER 0x0113`, version 1.1.3, from `keyboard.json` |
+| `1.20` | **this project's firmware**: `DEVICE_VER 0x0120`, version 1.2.0, from `keyboard.json` |
+| `1.13` | this project's firmware, version 1.1.3 |
 | `1.12` | this project's firmware, version 1.1.2 |
 | `1.11` | this project's firmware, version 1.1.1 |
 | `1.10` | this project's firmware, version 1.1.0 |
