@@ -12,17 +12,22 @@
 #   nix develop .#firmware
 #   chibios/test/build-demo.sh
 #
-# Downloads are cached in the work directory, so a second run is fast. Pass a
-# directory to keep the tree somewhere you can poke at it:
+# Downloads are cached in the work directory, so a second run is fast, and each
+# is checked against chibios/test/downloads.sha256, so a given commit of this
+# repository builds the same demo. Pass a directory to keep the tree somewhere
+# you can poke at it:
 #
 #   chibios/test/build-demo.sh ~/lpc546xx-build
 #
 set -euo pipefail
 
-# Both snapshots come from the same branch pair, and ChibiOS-Contrib's default
-# branch is named for the ChibiOS release it tracks.
-chibios_ref=stable_21.11.x
-contrib_ref='chibios-21.11.x'
+# Upstream ChibiOS rather than QMK's forks, because upstream is where the port is
+# headed. Commits on the stable_21.11.x and chibios-21.11.x branches; moving them
+# means listing the new downloads in downloads.sha256.
+chibios_ref=e209b17cdf7ed9b118fd87863ca92db852b151b3
+contrib_ref=8543dc51196de306df32d7d166a98c7ed6c6d5c9
+# The last mcux-sdk commit that changed devices/LPC54605 or devices/LPC54628.
+nxp_ref=2e1294859a258352db3517083bad1a277ad5544f
 # Which board to build for. The default is a bare LPC54605, the part in the
 # keyboard; LPCXPRESSO54628 is the devboard recommended as the first target,
 # and building both is what keeps the port from quietly depending on one.
@@ -56,34 +61,28 @@ work="$(cd "$work" && pwd)"
 
 echo "work directory: $work"
 
+cache="$work/cache"
+source "$root/tools/fetch-checked.sh"
+
 fetch() {
-    local url="$1" out="$2"
-    [ -s "$out" ] && return 0
-    mkdir -p "$(dirname "$out")"
-    curl -fsSL -o "$out" "$url"
+    fetch_checked "$1" "$2" "$cache" "$here/downloads.sha256"
 }
 
-unpack() {
-    local tarball="$1" dir="$2"
-    [ -d "$dir" ] && return 0
-    mkdir -p "$dir"
-    tar xzf "$tarball" -C "$dir" --strip-components=1
-}
-
-echo "fetching ChibiOS $chibios_ref and ChibiOS-Contrib $contrib_ref"
-fetch "https://github.com/ChibiOS/ChibiOS/archive/refs/heads/$chibios_ref.tar.gz" \
-      "$work/cache/chibios.tar.gz"
-fetch "https://github.com/ChibiOS/ChibiOS-Contrib/archive/refs/heads/$contrib_ref.tar.gz" \
-      "$work/cache/contrib.tar.gz"
+echo "fetching ChibiOS ${chibios_ref:0:12} and ChibiOS-Contrib ${contrib_ref:0:12}"
+fetch "https://github.com/ChibiOS/ChibiOS/archive/$chibios_ref.tar.gz" \
+      "chibios-$chibios_ref.tar.gz"
+fetch "https://github.com/ChibiOS/ChibiOS-Contrib/archive/$contrib_ref.tar.gz" \
+      "chibios-contrib-$contrib_ref.tar.gz"
 
 # NXP's device headers, startup and the per-part feature list. Fetched for the
 # same reason as above: they are NXP's to distribute, not this project's.
 echo "building for $board, part $part, clock $clock"
-echo "fetching the NXP $part device headers"
-nxp=https://raw.githubusercontent.com/nxp-mcuxpresso/mcux-sdk/main/devices/$part
+echo "fetching the NXP $part device headers (${nxp_ref:0:12})"
+nxp=https://raw.githubusercontent.com/nxp-mcuxpresso/mcux-sdk/$nxp_ref/devices/$part
+nxp_headers="nxp-$nxp_ref/$part"
 for f in fsl_device_registers.h $part.h ${part}_features.h \
          system_$part.h system_$part.c; do
-    fetch "$nxp/$f" "$work/cache/nxp/$part/$f"
+    fetch "$nxp/$f" "$nxp_headers/$f"
 done
 
 chibios="$work/ChibiOS"
@@ -92,9 +91,8 @@ contrib="$work/ChibiOS-Contrib"
 # Both trees are rebuilt from their tarballs every run, because both get patched
 # and a second apply fails. The tarballs themselves stay cached, so this costs
 # an extract rather than a download.
-rm -rf "$chibios" "$contrib"
-unpack "$work/cache/chibios.tar.gz" "$chibios"
-unpack "$work/cache/contrib.tar.gz" "$contrib"
+unpack "$cache/chibios-$chibios_ref.tar.gz" "$chibios"
+unpack "$cache/chibios-contrib-$contrib_ref.tar.gz" "$contrib"
 
 echo "applying the ChibiOS-Contrib patches"
 "$repo/patches/apply-series.sh" "$contrib" contrib
@@ -111,7 +109,7 @@ echo "applying the ChibiOS-proper patches"
 # it is the one exercised here, in preference to NXP_SDK_DEVICE_DIR.
 echo "vendoring the NXP $part headers into the Contrib tree"
 mkdir -p "$contrib/os/common/ext/CMSIS/LPC/$part"
-cp "$work/cache/nxp/$part/"* "$contrib/os/common/ext/CMSIS/LPC/$part/"
+cp "$cache/$nxp_headers/"* "$contrib/os/common/ext/CMSIS/LPC/$part/"
 
 echo "placing the LPC546xx port"
 cp -r "$repo/os/hal/ports/LPC/LPC546xx" "$contrib/os/hal/ports/LPC/"

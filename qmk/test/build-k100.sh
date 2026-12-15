@@ -45,26 +45,10 @@ cache="$work/cache"
 
 echo "work directory: $work"
 
-sums="$here/downloads.sha256"
+source "$repo/tools/fetch-checked.sh"
 
-download() {
-    local url="$1" out="$2"
-    [ -s "$out" ] && return 0
-    mkdir -p "$(dirname "$out")"
-    curl -fsSL -o "$out" "$url"
-}
-
-# Checked on every run, a cached copy included, by the name it is cached under.
 fetch() {
-    local url="$1" name="$2"
-    download "$url" "$cache/$name"
-    local expected
-    expected="$(awk -v name="$name" '$2 == name { print $1 }' "$sums")"
-    if [ -z "$expected" ]; then
-        echo "error: $name is not listed in $sums" >&2
-        return 1
-    fi
-    (cd "$cache" && echo "$expected  $name" | sha256sum --check --quiet)
+    fetch_checked "$1" "$2" "$cache" "$here/downloads.sha256"
 }
 
 # QMK pins its submodules to exact commits, and the branch heads are not those
@@ -78,13 +62,6 @@ pinned_sha() {
              "$record"
     python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['sha'])" \
         "$record"
-}
-
-unpack() {
-    local tarball="$1" dir="$2"
-    rm -rf "$dir"
-    mkdir -p "$dir"
-    tar xzf "$tarball" -C "$dir" --strip-components=1
 }
 
 qmk="$work/qmk_firmware"

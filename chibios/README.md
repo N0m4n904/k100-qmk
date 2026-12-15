@@ -194,9 +194,10 @@ CLOCK=PLL chibios/test/build-demo.sh                    # 180 MHz, through the P
 chibios/test/build-demo.sh ~/lpc546xx-build             # keep the work tree
 ```
 
-The script fetches upstream ChibiOS and ChibiOS-Contrib from their 21.11 branches and NXP's
-device headers, applies both patch trees, copies the port in and builds. Downloads are cached
-in the work directory. The LPC54628 has the same memory map as the LPC54605, so one linker
+The script fetches upstream ChibiOS and ChibiOS-Contrib at fixed commits on their 21.11 branches
+and NXP's device headers, applies both patch trees, copies the port in and builds. Downloads are
+cached in the work directory and checked against `chibios/test/downloads.sha256` on every run;
+moving a commit means listing its download there. The LPC54628 has the same memory map as the LPC54605, so one linker
 script serves both.
 
 The demo reaches every layer: `halInit()` for the clock tree, `chSysInit()` and
