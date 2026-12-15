@@ -3,7 +3,7 @@
 
 /*
  * What happened before the keyboard stopped, in EEPROM where a power cycle cannot clear it.
- * docs/qmk-layout.md has the design.
+ * docs/fault-log.md has the design.
  */
 
 #include "quantum.h"

@@ -2,7 +2,7 @@
 """Prints what the keyboard recorded before it stopped, and can empty the record.
 
 The keyboard stores its USB events and its crashes in EEPROM, where neither a watchdog reset nor
-a power cycle clears them; see docs/qmk-layout.md. VIA's Diagnostics menu shows the newest of
+a power cycle clears them; see docs/fault-log.md. VIA's Diagnostics menu shows the newest of
 each on one line, because a label cannot page. This prints all of it, oldest first, with each
 crash after the event it came after.
 

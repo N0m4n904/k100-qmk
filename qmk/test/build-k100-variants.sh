@@ -4,7 +4,7 @@
 # checks of build-k100.sh on each, and keeps each image, since every build starts a clean tree:
 #
 #   <work-dir>/images/normal       what goes on the keyboard
-#   <work-dir>/images/hang         K100_DIAGNOSTIC_HANG=yes, see docs/qmk-layout.md
+#   <work-dir>/images/hang         K100_DIAGNOSTIC_HANG=yes, see docs/fault-log.md
 #   <work-dir>/images/diagnostic   K100_USB_DIAGNOSTIC, see bootloader.c
 #
 #   nix develop .#qmk

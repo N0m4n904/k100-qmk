@@ -8,7 +8,7 @@
  * to. `tools/k100-fault-log.py --hang` then stops the main loop. The watchdog warning has to find
  * the core inside one of these three functions, whichever was requested, and the keyboard has to
  * end up in the bootloader afterwards. They are separate functions and never inlined, so that a PC
- * in the log can only mean the one requested. docs/qmk-layout.md has the procedure.
+ * in the log can only mean the one requested. docs/fault-log.md has the procedure.
  *
  * It runs on the next pass through the main loop, so the command is answered first.
  */

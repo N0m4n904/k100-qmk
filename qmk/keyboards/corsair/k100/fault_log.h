@@ -9,7 +9,7 @@
 #include "host_presence.h"
 
 /*
- * What happened before the keyboard stopped. docs/qmk-layout.md has the design.
+ * What happened before the keyboard stopped. docs/fault-log.md has the design.
  */
 
 /**
