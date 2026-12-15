@@ -144,19 +144,16 @@
 /*
  * Proving k100_enter_bootloader() on hardware.
  *
- * It is the single point of failure in this firmware's recovery: both the
- * Escape check and the ten-second USB timeout go through it, and its EEPROM
- * write has never been observed to succeed -- every mode change this project
- * has relied on was performed by Corsair's bootloader instead. Nothing should
- * be flashed that depends on it until it has been watched working.
+ * It is the single point of failure in this firmware's recovery: the held-key
+ * check, the USB recovery timeout and QK_BOOT all go through it.
  *
  * The call cannot report success, because success resets the part. So the
  * first mark says the attempt was reached and the second runs only if the
- * function *returns*, which it does only on failure. Roughly 18 s of absence
- * means the write works; roughly 58 s means it does not.
+ * function *returns*, which it does only when there is no watchdog to force.
+ * Roughly 18 s of absence means the reset works; roughly 58 s means it does not.
  *
  * Placed before USB and before the main loop, so the test depends on neither.
- * It also makes this image self-rescuing: if the write works the keyboard
+ * It also makes this image self-rescuing: if the reset works the keyboard
  * returns to its bootloader on every boot, which is the safest thing that can
  * be installed on it.
  */
@@ -287,9 +284,8 @@ bool k100_enter_bootloader(void) {
 /*
  * QMK's hooks for `bootloader: custom`. Both are weak and empty by default.
  *
- * mcu_reset() is a plain restart, and on this part a plain restart lands back
- * in whatever the EEPROM already says -- normally this firmware again, which is
- * what a reset should do.
+ * mcu_reset() is a plain restart. It leaves WDTOF clear, so the bootloader
+ * starts this firmware again, which is what a reset should do.
  */
 void bootloader_jump(void) {
     k100_log_event(K100_EVENT_BOOTLOADER_JUMP);
@@ -318,8 +314,8 @@ void mcu_reset(void) {
  *
  * Nothing is sent back. The jump resets the part, so there is nobody left to
  * answer with; the application sees the device leave the bus, which is what it
- * expects of this command. If the jump fails -- the EEPROM word would not
- * program -- the keyboard is still running, and saying so by letting QMK answer
+ * expects of this command. If the jump fails -- there is no running watchdog to
+ * force -- the keyboard is still running, and saying so by letting QMK answer
  * `unhandled` is better than silence.
  */
 bool via_command_kb(uint8_t *data, uint8_t length) {
@@ -432,8 +428,8 @@ static bool recovery_key_held(void) {
  * Deliberately *not* fed from the systick hook, though that would be less
  * code. Feeding only from the main loop leaves the watchdog as a free recovery
  * path: firmware that wedges somewhere with interrupts still running stops
- * feeding, the watchdog resets the chip, and the bootloader comes back with the
- * mode word untouched -- which is reachable and reflashable. Feeding it from an
+ * feeding, the watchdog resets the chip, and the bootloader finds WDTOF set and
+ * keeps the keyboard -- which is reachable and reflashable. Feeding it from an
  * interrupt would keep a hung keyboard alive and useless instead.
  */
 #ifdef K100_USB_DIAGNOSTIC
@@ -746,11 +742,12 @@ static uint8_t usb_diagnostic_code(void) {
 
 void keyboard_pre_init_kb(void) {
     /*
-     * Deliberately here rather than in one of QMK's earlier hooks. Programming
-     * the EEPROM needs its clock divider set from the real system clock, and
-     * the system clock is only what it is supposed to be once halInit() has run
-     * -- which is after __early_init and before this. This is the first hook
-     * where the write would be correct.
+     * Deliberately here rather than in one of QMK's earlier hooks. The
+     * recovery-key check waits for each strobe to settle with wait_us(), which
+     * counts the RIT, and the fault log below programs the EEPROM, whose clock
+     * divider is set from the system clock. halInit() sets that clock and starts
+     * the RIT at it, after __early_init and before this, so this is the first
+     * hook where both are correct.
      *
      * It is also still early enough to be useful: the matrix and the LED driver
      * are initialised after this, and those are the parts most likely to hang
@@ -946,13 +943,11 @@ void housekeeping_task_kb(void) {
          * the keyboard only came back because a power cycle happened to land
          * in the bootloader.
          *
-         * Starving it instead reaches the bootloader through the mechanism this
-         * project has actually observed working: an application that dies soon
-         * after handover makes the bootloader stay in bootloader mode. The
-         * EEPROM write above has never once been seen to succeed on hardware,
-         * so it must not be the only way back -- and because both the Escape
-         * check and this timeout call it, a single failure took both routes
-         * out together.
+         * Starving it resets the part under the same condition the forced
+         * reset needs -- a running watchdog set to reset -- so it adds nothing
+         * while k100_enter_bootloader() forces the watchdog. It stays so that
+         * this path can never end with a fed watchdog, whatever the route into
+         * the bootloader becomes.
          */
 #ifdef K100_USB_DIAGNOSTIC
         /* Stay away for a length of time that encodes the register state, so
