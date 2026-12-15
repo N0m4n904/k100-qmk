@@ -1,27 +1,15 @@
 #!/usr/bin/env python3
-"""Watches the keyboard hand itself back to the bootloader, and says whether it did.
+"""Watches the keyboard leave the bus and says what it came back as, and after how long.
 
-Press Fn+Esc while this runs. That is `QK_BOOT` on the Fn layer, which reaches
-`bootloader_jump()` in the keyboard's own code: it writes Corsair's operating
-mode into EEPROM word 2, reads it back to check the write took, and resets.
+Start it, then trigger the reset: Fn+Esc, VIA's Bootloader Jump, or a hang from
+`tools/k100-fault-log.py --hang` in a build that has them. Fn+Esc forces a
+watchdog reset, which leaves WDTOF set, and Corsair's bootloader keeps the
+keyboard when it finds that flag; see docs/recovery.md.
 
-This matters more than it looks. QMK does not speak Bragi, so once this
-firmware runs there is no vendor interface left to flash through and no stock
-application to do the flashing. Without a route back, replacing a custom image
-means opening the case and attaching a programmer -- which is how this project
-spent a day recovering a keyboard it had bricked. A route that works turns every
-later reflash into two commands over USB.
-
-The route has three distinguishable outcomes on the bus, and this reports which
-one happened rather than leaving it to be guessed from a changed `lsusb`:
-
-    the keyboard goes and comes back as the bootloader   the route works
-    the keyboard never goes                              the EEPROM write did
-                                                         not take, or the key
-                                                         never reached QK_BOOT
-    the keyboard goes and comes back as itself           it reset, but the
-                                                         bootloader did not act
-                                                         on the mode
+    the keyboard comes back as the bootloader   it kept the keyboard
+    the keyboard comes back as this firmware    the bootloader started it again
+    the keyboard does not come back             nothing reached the bus in time
+    the keyboard never leaves                   nothing reset
 
     python3 tools/watch-bootloader-route.py --seconds 60
 """
@@ -75,7 +63,7 @@ def main() -> int:
         return 1
 
     print(f"running  bcdDevice {before[0]}  {before[1]}")
-    print(f"press Fn+Esc now; watching for {args.seconds:.0f}s")
+    print(f"trigger the reset now; watching for {args.seconds:.0f}s")
 
     deadline = time.monotonic() + args.seconds
     left_at = None
@@ -97,26 +85,12 @@ def main() -> int:
         print(f"  back after {away:.2f}s as bcdDevice {now[0]}  {now[1]}")
 
         if now[0] == BOOTLOADER:
-            print("\nThe route works. The keyboard asked for the bootloader "
-                  "and got it, so a reflash from here needs no programmer:")
-            print("  k100-bragi flash <image> --device 0x1b7c --commit")
-            print("  k100-bragi exit-bootloader")
-            print("\nThis looks identical to the firmware falling over, "
-                  "because it is the same door: the route forces the watchdog "
-                  "reset that a crash would have caused anyway. What "
-                  "distinguishes them is that this one happened when the key "
-                  "was pressed.")
+            print("\nThe bootloader kept the keyboard. Write an image from here "
+                  "with tools/k100-update.py.")
             return 0
 
         if is_ours(now[0]):
-            print("\nIt reset and came straight back to itself, so the reset "
-                  "works and the mode does not.")
-            print("\nThat narrows it to the bootloader's side. "
-                  "k100_enter_bootloader() resets only after writing the mode "
-                  "word and reading it back, so a reset at all means the "
-                  "write and the read-back both succeeded -- and the "
-                  "bootloader started this firmware anyway. Either it does "
-                  "not key on that word, or it wants more than that word.")
+            print("\nThe bootloader started this firmware again.")
             return 1
 
         print(f"\nIt came back as {program(now[0])}, which is neither this "
@@ -125,14 +99,11 @@ def main() -> int:
 
     if left_at is not None:
         print("\nIt left the bus and did not come back inside the window. "
-              "That is the state this project's recovery exists for; see "
-              "swd/README.md.")
+              "Unplug both cables and plug them back in; if it still does not "
+              "come back, hold B and L while plugging in. See docs/recovery.md.")
         return 1
 
-    print("\nIt never left the bus. Either Fn+Esc did not reach QK_BOOT, or "
-          "the EEPROM write did not take -- bootloader_jump() returns to a "
-          "keyboard that keeps running when that check fails, which is "
-          "deliberate and is why nothing happened.")
+    print("\nIt never left the bus, so nothing reset.")
     return 1
 
 
