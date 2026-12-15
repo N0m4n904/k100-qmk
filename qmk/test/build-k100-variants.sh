@@ -5,6 +5,7 @@
 #
 #   <work-dir>/images/normal       what goes on the keyboard
 #   <work-dir>/images/hang         K100_DIAGNOSTIC_HANG=yes, see docs/fault-log.md
+#   <work-dir>/images/hang-timeout K100_DIAGNOSTIC_RESET_BY_TIMEOUT=yes as well, see docs/recovery.md
 #   <work-dir>/images/diagnostic   K100_USB_DIAGNOSTIC, see bootloader.c
 #
 #   nix develop .#qmk
@@ -28,4 +29,5 @@ build() {
 
 build normal
 build hang K100_DIAGNOSTIC_HANG=yes
+build hang-timeout K100_DIAGNOSTIC_HANG=yes K100_DIAGNOSTIC_RESET_BY_TIMEOUT=yes
 build diagnostic EXTRAFLAGS=-DK100_USB_DIAGNOSTIC

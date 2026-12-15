@@ -9,6 +9,7 @@ crash after the event it came after.
     python3 tools/k100-fault-log.py                 # the whole log
     python3 tools/k100-fault-log.py --clear         # empty it
     python3 tools/k100-fault-log.py --hang locked   # needs K100_DIAGNOSTIC_HANG in the build
+    python3 tools/k100-fault-log.py --hang timeout  # and K100_DIAGNOSTIC_RESET_BY_TIMEOUT
 
 A time is seconds since the most recent boot event before that entry, and it wraps after 49.7
 days of uptime. A crash records the time of the last pass through the main loop, which can be
@@ -231,12 +232,12 @@ def main() -> int:
     if args.hang:
         outcome = hang(node, Hang[args.hang])
         if outcome is HangOutcome.NOT_BUILT_IN:
-            print("this build does not support it: it was not built with K100_DIAGNOSTIC_HANG",
+            print(f"this build does not have the hang {args.hang}: see --help for the build options",
                   file=sys.stderr)
         elif outcome is HangOutcome.NO_ANSWER:
             print("the keyboard did not answer the request", file=sys.stderr)
         else:
-            print("request sent. The keyboard should stop, then come back as the bootloader")
+            print("request sent. The keyboard stops on its next pass through the main loop")
         return 0 if outcome is HangOutcome.ASKED else 1
 
     try:

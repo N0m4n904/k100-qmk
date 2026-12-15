@@ -27,8 +27,8 @@ _Static_assert(K100_LOG_EVENT_SLOTS <= UINT8_MAX && K100_LOG_CRASH_SLOTS <= UINT
                "a position in the log has to fit in the byte the tool sends");
 _Static_assert(K100_LOG_EVENT_SLOTS <= LOG_SEQUENCE_MASK / 2U && K100_LOG_CRASH_SLOTS <= LOG_SEQUENCE_MASK / 2U,
                "the sequence wraps within one ring, so the newest entry cannot be found");
-_Static_assert(LOG_FIRST_WORD + K100_LOG_EVENT_SLOTS * EVENT_WORDS + K100_LOG_CRASH_SLOTS * CRASH_WORDS <= LPC_EEPROM_WORDS,
-               "the log does not fit in the EEPROM after the region reserved for QMK");
+_Static_assert(LOG_FIRST_WORD + K100_LOG_EVENT_SLOTS * EVENT_WORDS + K100_LOG_CRASH_SLOTS * CRASH_WORDS <= K100_EEPROM_UNUSED_WORD,
+               "the log does not fit between the region reserved for QMK and the unused last word");
 _Static_assert(K100_EVENT_BOOTLOADER_JUMP < LOG_CODE_ERASED && LPC_CRASH_STALL < LOG_CODE_ERASED,
                "a stored code would read as an erased slot");
 _Static_assert(CRASH_WORDS <= LOG_RING_MAX_WORDS, "an entry is longer than the ring code reads");

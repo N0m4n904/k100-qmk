@@ -96,6 +96,15 @@ ifeq ($(strip $(K100_DIAGNOSTIC_HANG)), yes)
     SRC += fault_diagnostic_hang.c
 endif
 
+# Three more hangs that end in the watchdog's own timeout, and crashes that wait
+# for it too, for measuring what the bootloader does after that reset.
+ifeq ($(strip $(K100_DIAGNOSTIC_RESET_BY_TIMEOUT)), yes)
+    ifneq ($(strip $(K100_DIAGNOSTIC_HANG)), yes)
+        $(error K100_DIAGNOSTIC_RESET_BY_TIMEOUT=yes needs K100_DIAGNOSTIC_HANG=yes, which requests the hangs)
+    endif
+    OPT_DEFS += -DK100_DIAGNOSTIC_RESET_BY_TIMEOUT -DLPC_CRASH_WAITS_FOR_WATCHDOG=TRUE
+endif
+
 # Our own RGB effect, in rgb_matrix_kb.inc, which QMK includes into
 # rgb_matrix.c rather than compiling on its own -- so no SRC entry, just this.
 # The file says why an effect that paints black has to exist at all.

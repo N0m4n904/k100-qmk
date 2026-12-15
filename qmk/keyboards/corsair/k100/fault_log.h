@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "lpc546xx_crash.h"
+#include "lpc546xx_eeprom.h"
 #include "host_presence.h"
 
 /*
@@ -35,6 +36,9 @@ enum k100_log_event_kind {
 /** How many positions each ring has. A request names a position in one byte. */
 #define K100_LOG_EVENT_SLOTS 240U
 #define K100_LOG_CRASH_SLOTS 8U
+
+/** The last EEPROM word, which nothing stores in, so the diagnostic hangs may spoil it. */
+#define K100_EEPROM_UNUSED_WORD (LPC_EEPROM_WORDS - 1U)
 
 /** A stored event, with the code converted. */
 typedef struct {
@@ -84,15 +88,24 @@ bool k100_log_clear_is_running(void);
 bool k100_log_read_event(uint8_t age, k100_log_event_t *event);
 bool k100_log_read_crash(uint8_t age, k100_log_crash_t *crash);
 
-/** What `tools/k100-fault-log.py --hang` can request, in a build with K100_DIAGNOSTIC_HANG. */
+/**
+ * What `tools/k100-fault-log.py --hang` can request, in a build with K100_DIAGNOSTIC_HANG. The
+ * last three only in a build that also has K100_DIAGNOSTIC_RESET_BY_TIMEOUT.
+ */
 enum k100_hang_how {
-    K100_HANG_UNLOCKED = 1,
-    K100_HANG_LOCKED   = 2,
-    K100_HANG_FAULT    = 3,
+    K100_HANG_UNLOCKED     = 1,
+    K100_HANG_LOCKED       = 2,
+    K100_HANG_FAULT        = 3,
+    K100_HANG_TIMEOUT      = 4,
+    K100_HANG_EEPROM_READ  = 5,
+    K100_HANG_EEPROM_WRITE = 6,
 };
 
-/** @brief Stops the main loop on its next pass. See fault_diagnostic_hang.c. */
-void k100_diagnostic_request_hang(uint8_t how);
+/**
+ * @brief Stops the main loop on its next pass. See fault_diagnostic_hang.c.
+ * @return @p false when this build does not have the hang asked for.
+ */
+bool k100_diagnostic_request_hang(uint8_t how);
 void k100_diagnostic_hang_task(void);
 
 /** @brief Reports a fault by the length of a marker; see bootloader.c. */

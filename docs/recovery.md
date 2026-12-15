@@ -466,6 +466,65 @@ whether the image came up (`SelfOperated`) or not (`Bootloader`). An absence of 
 means something ran and stopped. One failing custom image was away 8.15 s, then sat in the
 bootloader with no further bus activity for 115 s.
 
+## What the bootloader does after an unforced watchdog reset
+
+**Open.** The brick record says the bootloader started the faulting image again after each
+watchdog reset and never came onto the bus. That contradicts WDTOF: after a watchdog reset the
+bootloader stays and enumerates as `0.0a`.
+
+The bootloader touches the EEPROM before it reads WDTOF. Its main at `0x2134` runs:
+
+| Step | Address |
+| --- | --- |
+| clocks and pins | `0x6ec`, `0x600` |
+| EEPROM init: command 6, then an unbounded wait for `INTSTAT` bit 2 | `0x1640`, wait at `0x3c98` |
+| watchdog still running: reset again | `0x3ea` |
+| WDTOF set: stay; otherwise scan B+L, check the image, start it | `0x40a` |
+
+So an EEPROM that never finishes command 6 would stop the bootloader before WDTOF and before
+B+L. Two explanations fit the record:
+
+- **A:** the EEPROM state the image left survives a watchdog reset and blocks that wait.
+- **B:** the reset was not a watchdog reset, so WDTOF was clear and the bootloader started the
+  image.
+
+### Measuring it
+
+The `hang-timeout` image (`K100_DIAGNOSTIC_HANG=yes K100_DIAGNOSTIC_RESET_BY_TIMEOUT=yes`, built
+by `qmk/test/build-k100-variants.sh`) adds three hangs. In that image a crash records nothing and
+waits for the watchdog, as the image of 18 October did.
+
+| `--hang` | What the firmware does |
+| --- | --- |
+| `timeout` | interrupts off, loops without feeding |
+| `eeprom_read` | powers the EEPROM down, reads the last word, loops |
+| `eeprom_write` | powers the EEPROM down, programs the last word, loops |
+
+The last word (4095) holds nothing: the bootloader uses words 0 to 31, this firmware 32 to 1087.
+
+| `timeout` | `eeprom_read` or `eeprom_write` | Meaning |
+| --- | --- | --- |
+| `0.0a` | `0.0a` | neither; the image of 18 October differed in some other way |
+| `0.0a` | nothing on the bus | A |
+| `0.0a` | `1.30` | B |
+| anything else | | WDTOF does not work as read above: stop |
+
+Each step needs a way back without SWD:
+
+- After `timeout`: `tools/k100-update.py` writes an image, or a power cycle starts this firmware.
+- After the EEPROM hangs: unplug both cables and plug them back in. Without power no EEPROM
+  state survives, WDTOF is clear, and the image starts normally, because it hangs only on request.
+- If it does not come back: B+L at plug-in, then write 1.3.0.
+
+Procedure, with the bus watched by `tools/watch-bootloader-route.py` throughout:
+
+1. `tools/k100-backup.py --save`, and have the 1.3.0 image ready.
+2. Write the `hang-timeout` image with `tools/k100-update.py`.
+3. `tools/k100-fault-log.py --hang timeout`. Go on only if the keyboard comes back as `0.0a`.
+4. Write the `hang-timeout` image again, then `--hang eeprom_read`. Run `--hang eeprom_write`,
+   after writing the image once more, only if `eeprom_read` does not reproduce the brick.
+5. Write 1.3.0 and `tools/k100-backup.py --restore`.
+
 ## Remaining unknown and residual risk
 
 - **ECRP and debug lock on other units.** This unit has neither: SWD attached and all 512 KB
