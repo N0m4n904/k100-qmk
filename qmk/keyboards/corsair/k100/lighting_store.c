@@ -122,8 +122,7 @@ static k100_colour_t locks[K100_LOCK_COUNT];
  * key that was pressed, and none of them is one.
  *
  * Five bytes, out of the slack this region was given for exactly this: so that the next small
- * thing to need a few bytes would not cost anybody their keymap. Two are left, and the next
- * reshape should take the chance to leave rather more. See config.h.
+ * thing to need a few bytes would not cost anybody their keymap. See config.h for what is left.
  */
 typedef struct {
     uint8_t retired_source;

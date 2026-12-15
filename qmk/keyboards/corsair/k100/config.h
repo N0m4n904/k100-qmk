@@ -15,8 +15,8 @@
  * table, so a shorter one silently puts some of this keyboard out of reach.
  *
  * Sixteen of them have no position, so no effect reaches them and they stay
- * dark. What position each LED has is a separate and unsettled question; see
- * docs/pin-mapping.md on the LED counts.
+ * dark. Which LED sits where was measured one at a time; see
+ * docs/pin-mapping.md on the LED counts and docs/qmk-layout.md on the LED order.
  */
 /*
  * With rgb_matrix driving them the count is RGB_MATRIX_LED_COUNT, which the
@@ -75,11 +75,12 @@
  * VIA keeps per-key colours on its own channel and expects the keyboard to
  * store them; this region is what QMK gives a keyboard for exactly that, and
  * declaring a size is what creates it. 190 LEDs at three bytes each -- a hue, a
- * saturation and a brightness -- and sixteen more.
+ * saturation and a brightness -- and forty-eight more.
  *
  * Nine of those forty-eight are the colours the lock keys show while their locks
- * are on, five are what the reactive effects do, and one is how long the
- * lighting waits before it rests. The remaining thirty-three are deliberate
+ * are on, five are what the reactive effects do, one is how long the lighting
+ * waits before it rests, six are the colours of the effects that have one and
+ * four are the bars' animations. The remaining twenty-three are deliberate
  * slack, and the slack is the point of the number.
  *
  * Growing this region is the one thing left that clears what a user has stored,
@@ -87,7 +88,7 @@
  * were two bytes left, every small setting was costing one, and the next one
  * would have forced the reset anyway at whatever moment it happened to be
  * wanted. It was done once, deliberately, with tools/k100-backup.py proven
- * around it, and thirty-three bytes is a long time at the rate settings arrive.
+ * around it, and the slack it left is a long time at the rate settings arrive.
  *
  * Spare bytes read as zero, and every default in lighting_store.c is zero for
  * that reason: a keyboard that has never been told any of this behaves exactly
