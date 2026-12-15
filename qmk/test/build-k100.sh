@@ -20,8 +20,8 @@ set -euo pipefail
 # The patches in qmk/patches are written against this QMK release, by its tag
 # and the commit the tag names. Moving it means rebasing them onto the new tree
 # and listing the new downloads in downloads.sha256.
-qmk_version=0.34.8
-qmk_ref=ec8a1b6549a059cac1d284ec8b6377f63af75d05
+qmk_version=0.35.0
+qmk_ref=ccb8f9ddddca118c58fc26bc4da304830a78b6bf
 # The last mcux-sdk commit that changed devices/LPC54605.
 nxp_ref=2e1294859a258352db3517083bad1a277ad5544f
 part=LPC54605

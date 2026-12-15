@@ -213,6 +213,9 @@ FN_OVERRIDES = {
 # keyboard.json takes, ours by the C name the effect is declared with. Only the plain
 # colour is a built-in here, which is why everything after it carries that mark.
 #
+# `always_built` marks a built-in QMK compiles whatever keyboard.json says. The plain colour
+# is one, and keyboard.json may not list it: QMK rejects the whole file if it does.
+#
 # `speed` is what the one speed slider means to each. For the rainbows it is how fast the
 # hues move; for the reactive pair it is how long a press takes to fade and how fast a
 # splash crosses the keyboard, which is one length in effects/reactive.inc; for the heatmap
@@ -229,7 +232,7 @@ FN_OVERRIDES = {
 # -- a bar, the logo -- can be part of it at all.
 ANIMATIONS = {
     "solid_color": {"label": "Solid Color", "colour": True, "speed": False, "reacts": False,
-                    "travels": False},
+                    "travels": False, "always_built": True},
     "K100_RAINBOW": {"label": "Rainbow", "colour": False, "speed": True, "reacts": False,
                      "travels": False, "custom": True},
     "K100_RAINBOW_SWEEP": {"label": "Rainbow Sweep", "colour": False, "speed": True,
@@ -796,14 +799,16 @@ def build_keyboard_json(placed: list[Key], slots: list[Slot], qmk_scale: QmkScal
         "usb": {"vid": "0x1B1C", "pid": "0x1B7C", "device_version": FIRMWARE_VERSION},
         "rgb_matrix": {
             "driver": "is31fl3743b",
-            # QMK's own effects that this firmware compiles, which is one of
-            # the 45 it has. An animation a definition offers and nothing
-            # drives is a claim rather than a feature. The keyboard's own are
-            # not named here -- QMK takes those through rules.mk and the schema
-            # knows only its own -- so this is ANIMATIONS without them; see
-            # there for what each is for, and rgb_matrix_kb.inc for its own.
+            # QMK's own effects that this firmware compiles beyond the one it
+            # always does. An animation a definition offers and nothing drives
+            # is a claim rather than a feature. The keyboard's own are not
+            # named here -- QMK takes those through rules.mk and the schema
+            # knows only its own -- so this is ANIMATIONS without them and
+            # without what QMK always builds; see there for what each is for,
+            # and rgb_matrix_kb.inc for its own.
             "animations": {name: True for name, animation in ANIMATIONS.items()
-                           if not animation.get("custom")},
+                           if not animation.get("custom")
+                           and not animation.get("always_built")},
             # White, full brightness. A stored default survives a reflash, so
             # changing this means moving EECONFIG_MAGIC_NUMBER too; that note
             # lives in the keyboard's config.h, beside the number.

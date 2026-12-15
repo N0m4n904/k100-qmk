@@ -137,6 +137,17 @@
 #define SECURE_IDLE_TIMEOUT 60000
 
 /*
+ * Release a key as what it was when it was pressed.
+ *
+ * Without this, QMK looks the keycode up again on release. VIA remaps keys
+ * while they can be held, and a key remapped in between then releases the new
+ * keycode while the old one stays down on the host. QMK keeps the cache for its
+ * default of ten held keys, at four bytes each; a key held beyond that is looked
+ * up again as before.
+ */
+#define KEYCODE_CACHE_ENABLE
+
+/*
  * Remember which keys were pressed and how long ago, which is what makes an
  * effect able to react to one.
  *
