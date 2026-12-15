@@ -468,7 +468,7 @@ bootloader with no further bus activity for 115 s.
 
 ## What the bootloader does after an unforced watchdog reset
 
-**Open.** The brick record says the bootloader started the faulting image again after each
+**Measured, still unexplained.** The brick record says the bootloader started the faulting image again after each
 watchdog reset and never came onto the bus. That contradicts WDTOF: after a watchdog reset the
 bootloader stays and enumerates as `0.0a`.
 
@@ -525,6 +525,21 @@ Procedure, with the bus watched by `tools/watch-bootloader-route.py` throughout:
    after writing the image once more, only if `eeprom_read` does not reproduce the brick.
 5. Write 1.3.0 and `tools/k100-backup.py --restore`.
 
+### Result, 15 December 2026
+
+Once each, on this unit, with the time measured from leaving the bus:
+
+| `--hang` | Came back as | After |
+| --- | --- | --- |
+| `timeout` | `0.0a` | 0.48 s |
+| `eeprom_read` | `0.0a` | 0.65 s |
+| `eeprom_write` | `0.0a` | 0.67 s |
+
+Neither A nor B: the bootloader keeps the keyboard after an unforced watchdog reset, also with
+the EEPROM left powered down, read or programmed. The image of 18 October differed in something
+these hangs do not reproduce. The time before leaving the bus was not measured, so that each
+reset came from the watchdog rests on the code, not on a reading.
+
 ## Remaining unknown and residual risk
 
 - **ECRP and debug lock on other units.** This unit has neither: SWD attached and all 512 KB
@@ -532,6 +547,8 @@ Procedure, with the bus watched by `tools/watch-bootloader-route.py` throughout:
   set so a failed ISP write bricks them. Another unit may differ.
 - **Whether the bootloader checks more than the CRC.** It stays when the container header is
   erased, and starts an image with a valid CRC even when that image faults.
+- **Why the bootloader started the image of 18 October again.** An unforced watchdog reset
+  does not do that today; see the result above.
 - **The bootloader itself.** Every route except SWD and ROM ISP needs it intact, and no public
   copy exists. Rule 1 protects it, and the SWD dump (kept out of the repository in
   `firmware/`, see [`../swd/README.md`](../swd/README.md)) is the only other copy.
