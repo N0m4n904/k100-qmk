@@ -50,6 +50,17 @@
 /*===========================================================================*/
 
 /**
+ * @brief   Whether a crash records nothing and waits for the watchdog's own timeout.
+ *
+ * @details For measuring what a bootloader does after that reset, which is what an
+ *          application without these handlers gets: no report, no feed, no forced
+ *          reset. Off in anything meant to be used.
+ */
+#if !defined(LPC_CRASH_WAITS_FOR_WATCHDOG) || defined(__DOXYGEN__)
+#define LPC_CRASH_WAITS_FOR_WATCHDOG        FALSE
+#endif
+
+/**
  * @name    Words of an exception frame
  * @details The basic frame of ARMv7-M, which starts the same with or without the
  *          floating point state behind it.
@@ -123,6 +134,11 @@ void lpc_crash_capture(const uint32_t *frame) {
     lpcWwdtClearWarning();
     return;
   }
+
+#if LPC_CRASH_WAITS_FOR_WATCHDOG
+  for (;;) {
+  }
+#endif
 
   lpcWwdtFeed();
 

@@ -135,6 +135,18 @@ void lpcEepromStart(void) {
 }
 
 /**
+ * @brief   Powers the cell down.
+ *
+ * @details The state the cell is in when nobody has woken it. An access to the
+ *          array in this state takes a bus fault, which is what makes it worth
+ *          entering on purpose: it is how a diagnostic recreates that fault.
+ */
+void lpcEepromStop(void) {
+
+  EEPROM->PWRDWN = EEPROM_PWRDWN_PWRDWN_MASK;
+}
+
+/**
  * @brief   Reads one word.
  *
  * @param[in] word      index into the array, not a byte offset
