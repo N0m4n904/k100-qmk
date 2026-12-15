@@ -15,8 +15,10 @@ Protocol provenance is in `docs/bragi-firmware-update.md`; the safety reasoning 
 
 ```sh
 nix develop            # from the repository root
-cargo build --manifest-path tools/k100-bragi/Cargo.toml
+cargo build --release --manifest-path tools/k100-bragi/Cargo.toml
 ```
+
+`tools/k100-update.py` runs the release build, `target/release/k100-bragi`.
 
 ## Transport
 
