@@ -49,7 +49,7 @@ python3 tools/generate-qmk-layout.py --ckb ../ckb-next \
 nix develop .#qmk --command qmk/test/build-k100.sh ../k100-build
 ```
 
-- The script fetches QMK 0.35.0, its ChibiOS forks and NXP's device headers, checks each against
+- The script fetches QMK 0.35.1, its ChibiOS forks and NXP's device headers, checks each against
   `qmk/test/downloads.sha256`, applies `qmk/patches`, places the port and the keyboard, and
   builds. Downloads are cached in the work directory.
 - The image is `../k100-build/qmk_firmware/.build/corsair_k100_default.bin`, next to its `.elf`.

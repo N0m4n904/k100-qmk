@@ -90,7 +90,7 @@ LUFA is needed because QMK's ChibiOS USB stack uses LUFA's HID class headers, al
 
 ### Which QMK a build is on
 
-QMK 0.35.0, set by `qmk_version` and `qmk_ref` in `qmk/test/build-k100.sh`. The patches are
+QMK 0.35.1, set by `qmk_version` and `qmk_ref` in `qmk/test/build-k100.sh`. The patches are
 written against that release; moving it means rebasing them and listing the new downloads in
 `downloads.sha256`.
 
